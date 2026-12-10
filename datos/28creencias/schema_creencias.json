@@ -1,0 +1,27 @@
+{
+  "titulo": "Creencias de los Adventistas del Séptimo Día",
+  "categorias": [
+    {
+      "id": "la-doctrina-de-dios",
+      "nombre": "La doctrina de Dios",
+      "creencias": [
+        {
+          "numero": 1,
+          "titulo": "La Palabra de Dios",
+          "declaracion": "Las Sagradas Escrituras, que abarcan el Antiguo y el Nuevo Testamento, constituyen la Palabra de Dios escrita, transmitida por inspiración divina mediante santos hombres de Dios que hablaron y escribieron impulsados por el Espíritu Santo. Por medio de esta Palabra, Dios comunica a los seres humanos el conocimiento necesario para alcanzar la salvación. Las Sagradas Escrituras son la infalible revel...",
+          "contenido": "Las Sagradas Escrituras, que abarcan el Antiguo y el Nuevo Testamento, constituyen la Palabra de Dios escrita, transmitida por inspiración divina mediante santos hombres de Dios que hablaron y escribieron impulsados por el Espíritu Santo. Por medio de esta Palabra, Dios comunica a los seres humanos ...",
+          "citas_biblicas": [
+            "2 Ped. 1:20,21",
+            "2 Tim. 3:16,17",
+            "Sal. 119:105",
+            "Prov. 30:5, 6",
+            "Isa. 8:20",
+            "Juan 17:17",
+            "1 Tes. 2:13",
+            "Heb. 4:12"
+          ]
+        }
+      ]
+    }
+  ]
+}

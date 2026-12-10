@@ -1,0 +1,11 @@
+# Archivos multimedia y pesados — NUNCA se suben a GitHub
+*.mp3
+*.wav
+*.ogg
+*.m4a
+*.flac
+*.mp4
+*.zip
+
+# Carpeta de audios — se ignora completamente
+audios/
