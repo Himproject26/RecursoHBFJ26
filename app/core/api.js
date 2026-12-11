@@ -1,85 +1,63 @@
-/**
- * api.js — API global de FE360
- * Proxy serverless + caché temporal. No almacena lecturas permanente.
+﻿/**
+ * api.js — API global de FE360 con SANITIZACIÓN
  */
 
-const CONFIG = (await import('./config.js')).CONFIG;
+import { Security } from ./security.js;
+
+const CONFIG = (await import(./config.js)).CONFIG;
 
 class APIService {
   constructor() {
     this.baseUrl = CONFIG.api.baseUrl;
     this.apiKey = CONFIG.api.apiKey;
     this.cache = new Map();
-    this.cacheTTL = 5 * 60 * 1000; // 5 minutos
+    this.cacheTTL = 5 * 60 * 1000;
   }
 
-  /**
-   * Obtiene contenido de un módulo
-   */
   async getContenido(modulo, clave) {
-    const cacheKey = `contenido:${modulo}:${clave}`;
+    const cacheKey = contenido::;
     const cached = this._getFromCache(cacheKey);
     if (cached) return cached;
 
     if (!this.baseUrl) {
-      throw new Error('API_BASE_URL no configurada. Usar almacenamiento local.');
+      throw new Error(API_BASE_URL no configurada.);
     }
 
     const response = await fetch(
-      `${this.baseUrl}/api/v1/contenido/${modulo}/${clave}`,
+      ${this.baseUrl}/api/v1/contenido//,
       {
-        headers: this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {},
+        headers: this.apiKey ? { Authorization: Bearer  } : {},
       }
     );
 
     if (!response.ok) {
-      throw new Error(`Error API: ${response.status}`);
+      throw new Error(Error API: );
     }
 
-    const data = await response.json();
+    let data = await response.json();
+    
+    // SANITIZACIÓN RECURSIVA DE DATOS
+    data = this._sanitizeData(data);
+    
     this._saveToCache(cacheKey, data);
     return data;
   }
 
-  /**
-   * Busca en un módulo
-   */
-  async buscar(modulo, termino) {
-    if (!this.baseUrl) {
-      throw new Error('API_BASE_URL no configurada.');
+  _sanitizeData(data) {
+    if (typeof data === string) {
+      return Security.sanitize(data);
     }
-
-    const response = await fetch(
-      `${this.baseUrl}/api/v1/buscar/${modulo}?q=${encodeURIComponent(termino)}`,
-      {
-        headers: this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {},
+    if (Array.isArray(data)) {
+      return data.map(item => this._sanitizeData(item));
+    }
+    if (typeof data === object && data !== null) {
+      const clean = {};
+      for (const key in data) {
+        clean[key] = this._sanitizeData(data[key]);
       }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Error API búsqueda: ${response.status}`);
+      return clean;
     }
-
-    return await response.json();
-  }
-
-  /**
-   * Lista módulos disponibles
-   */
-  async listarModulos() {
-    if (!this.baseUrl) {
-      return Object.values(CONFIG.modules);
-    }
-
-    const response = await fetch(`${this.baseUrl}/api/v1/modulos`, {
-      headers: this.apiKey ? { Authorization: `Bearer ${this.apiKey}` } : {},
-    });
-
-    if (!response.ok) {
-      throw new Error(`Error listando módulos: ${response.status}`);
-    }
-
-    return await response.json();
+    return data;
   }
 
   _getFromCache(key) {

@@ -16,7 +16,14 @@
     "lint": "echo 'Lint pendiente'",
     "test": "echo 'Pruebas pendientes'"
   },
-  "keywords": ["pwa", "local-first", "adventista", "himnario", "biblia", "capacitor"],
+  "keywords": [
+    "pwa",
+    "local-first",
+    "adventista",
+    "himnario",
+    "biblia",
+    "capacitor"
+  ],
   "author": "RecursoHBFJ26",
   "license": "MIT",
   "devDependencies": {
@@ -24,5 +31,10 @@
     "@capacitor/cli": "^6.0.0",
     "@capacitor/core": "^6.0.0",
     "serve": "^14.2.0"
+  },
+  "dependencies": {
+    "crypto-js": "^4.2.0",
+    "dompurify": "^3.5.1",
+    "xss": "^1.0.17"
   }
 }

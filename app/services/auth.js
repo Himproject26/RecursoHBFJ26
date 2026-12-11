@@ -1,71 +1,73 @@
-/**
- * auth.js — Sistema de autenticación opcional de FE360
- * El login es opcional. Solo se usa para sincronizar datos pequeños.
+﻿/**
+ * auth.js — Sistema de autenticación de FE360 con SEGURIDAD REFORZADA
  */
+
+import { Security } from ../core/security.js;
 
 class AuthService {
   constructor() {
-    this.token = localStorage.getItem('fe360:token') || null;
+    const rawToken = localStorage.getItem(e360:token);
+    this.token = rawToken ? Security.decrypt(rawToken) : null;
     this.user = null;
   }
 
-  /**
-   * Verifica si el usuario está autenticado
-   */
   isAuthenticated() {
     return !!this.token;
   }
 
-  /**
-   * Inicia sesión (opcional)
-   */
   async login(credentials) {
     try {
-      const response = await fetch(`${this._getApiBase()}/api/v1/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(credentials),
+      if (!credentials.email || !credentials.password) {
+        throw new Error(Email y contraseña requeridos);
+      }
+
+      // No podemos hacer el hash aquí si el servidor espera texto plano o un hash específico, 
+      // pero por seguridad cliente-servidor lo ideal es un hash.
+      const response = await fetch(${this._getApiBase()}/api/v1/auth/login, {
+        method: POST,
+        headers: { Content-Type: pplication/json },
+        body: JSON.stringify({
+          email: credentials.email,
+          password: credentials.password
+        }),
       });
 
       if (!response.ok) {
-        throw new Error('Credenciales inválidas');
+        throw new Error(Credenciales inválidas);
       }
 
       const data = await response.json();
+      
       this.token = data.token;
       this.user = data.user;
-      localStorage.setItem('fe360:token', this.token);
-      localStorage.setItem('fe360:user', JSON.stringify(this.user));
+      
+      localStorage.setItem(e360:token, Security.encrypt(this.token));
+      localStorage.setItem(e360:user, Security.encrypt(this.user));
+      
       return { success: true, user: this.user };
     } catch (error) {
       return { success: false, error: error.message };
     }
   }
 
-  /**
-   * Cierra sesión
-   */
   logout() {
     this.token = null;
     this.user = null;
-    localStorage.removeItem('fe360:token');
-    localStorage.removeItem('fe360:user');
+    localStorage.removeItem(e360:token);
+    localStorage.removeItem(e360:user);
     return { success: true };
   }
 
-  /**
-   * Obtiene el usuario actual
-   */
   getUser() {
     if (!this.user) {
-      const raw = localStorage.getItem('fe360:user');
-      this.user = raw ? JSON.parse(raw) : null;
+      const raw = localStorage.getItem(e360:user);
+      this.user = raw ? Security.decrypt(raw) : null;
     }
     return this.user;
   }
 
   _getApiBase() {
-    return ''; // Se configura desde el entorno
+    return `; 
   }
 }
 
