@@ -1,0 +1,47 @@
+{
+  "modulo": "devocion-matutina",
+  "version": "1.0.0",
+  "periodo": "Tercer Trimestre 2026",
+  "matinales": [
+    {
+      "id": "dm-001",
+      "tipo": "adultos",
+      "titulo": "Confía en el Señor",
+      "fecha": "2026-07-06",
+      "texto": "Confía en Jehová de todo tu corazón, y no te apoyes en tu propia prudencia. Reconócelo en todos tus caminos, y Él enderezará tus sendas.\n\nProverbios 3:5-6 nos recuerda que nuestra confianza debe estar en Dios, no en nuestro propio entendimiento. Cuando entregamos nuestras preocupaciones al Señor, Él nos guía por el camino correcto.\n\nOración: Señor, entrego mi día en Tus manos. Confío en que Tú guiarás mis pasos y enderezarás mis sendas. Amén.",
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/devocion-matutina/adultos/dm-001.mp3",
+      "videoUrl": null,
+      "descargado": false
+    },
+    {
+      "id": "dm-002",
+      "tipo": "jovenes",
+      "titulo": "Sé valiente y firme",
+      "fecha": "2026-07-06",
+      "texto": "He aquí que te mando: Sé fuerte y valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo dondequiera que vayas.\n\nJosué 1:9 es un recordatorio de que Dios nos acompaña en cada desafío. No importa cuán difícil sea la situación, Él está contigo.\n\nOración: Dios mío, dame valor para enfrentar este día sabiendo que Tú estás conmigo. Amén.",
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/devocion-matutina/jovenes/dm-002.mp3",
+      "videoUrl": null,
+      "descargado": false
+    },
+    {
+      "id": "dm-003",
+      "tipo": "ninos",
+      "titulo": "Jesús ama a los niños",
+      "fecha": "2026-07-06",
+      "texto": "Dejad a los niños venir a mí, y no se lo estorbéis; de los tales es el reino de los cielos.\n\nMateo 19:14 nos muestra el amor especial que Jesús tiene por los niños. Tú eres importante para Él.\n\nOración: Jesús, gracias por amarme y por tenerme en Tu corazón. Amén.",
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/devocion-matutina/ninos/dm-003.mp3",
+      "videoUrl": null,
+      "descargado": false
+    },
+    {
+      "id": "dm-004",
+      "tipo": "damas",
+      "titulo": "Mujer virtuosa",
+      "fecha": "2026-07-06",
+      "texto": "Mujer virtuosa, ¿quién la hallará? Su precio es mucho más que las perlas.\n\nProverbios 31:10 celebra el valor y la dignidad de la mujer que teme a Dios.\n\nOración: Señor, ayúdame a ser una mujer que Te honre en todo lo que hago. Amén.",
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/devocion-matutina/damas/dm-004.mp3",
+      "videoUrl": null,
+      "descargado": false
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "modulo": "calendario",
+  "version": "1.0.0",
+  "eventos": [
+    {
+      "id": "cal-001",
+      "titulo": "Culto Sabático",
+      "fecha": "2026-07-11T09:00:00",
+      "descripcion": "Servicio de adoración semanal",
+      "alerta": true
+    },
+    {
+      "id": "cal-002",
+      "titulo": "Estudio Bíblico",
+      "fecha": "2026-07-15T19:00:00",
+      "descripcion": "Estudio de la Palabra en grupo",
+      "alerta": true
+    },
+    {
+      "id": "cal-003",
+      "titulo": "Reunión de Oración",
+      "fecha": "2026-07-08T18:30:00",
+      "descripcion": "Hora de oración familiar",
+      "alerta": false
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "modulo": "escuela-sabatica",
+  "version": "1.0.0",
+  "trimestre": "Tercer Trimestre 2026",
+  "lecciones": [
+    {
+      "id": "ss-001",
+      "numero": 1,
+      "titulo": "El origen y el propósito del hombre",
+      "dia": "Domingo",
+      "fecha": "2026-07-05",
+      "texto": "Dios creó al hombre a su imagen y semejanza. El propósito del hombre es glorificar a Dios y gozar de Él para siempre.\n\nGénesis 1:27 dice: 'Y creó Dios al hombre a su imagen, a imagen de Dios lo creó; varón y hembra los creó.'\n\nEste estudio nos invita a reflexionar sobre nuestro propósito divino y nuestra responsabilidad como portadores de la imagen de Dios.",
+      "versiculoClave": "Génesis 1:27",
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/escuela-sabatica/audio/ss-001.mp3",
+      "videoUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/escuela-sabatica/video/ss-001.mp4",
+      "reseña": { "audio": "Disponible", "video": "Disponible", "diseñoOriginal": "Sí", "autor": "Departamento de Escuela Sabática" },
+      "descargado": false
+    },
+    {
+      "id": "ss-002",
+      "numero": 2,
+      "titulo": "La caída y sus consecuencias",
+      "dia": "Lunes",
+      "fecha": "2026-07-06",
+      "texto": "La entrada del pecado en el mundo a través de Adán y Eva tuvo consecuencias para toda la humanidad.\n\nRomanos 5:12: 'Por tanto, como por un hombre el pecado entró en el mundo, y por el pecado la muerte, y así la muerte pasó a todos los hombres, porque todos pecaron.'\n\nPero Dios ya tenía un plan de redención.",
+      "versiculoClave": "Romanos 5:12",
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/escuela-sabatica/audio/ss-002.mp3",
+      "videoUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/escuela-sabatica/video/ss-002.mp4",
+      "reseña": { "audio": "Disponible", "video": "Disponible", "diseñoOriginal": "Sí", "autor": "Departamento de Escuela Sabática" },
+      "descargado": false
+    },
+    {
+      "id": "ss-003",
+      "numero": 3,
+      "titulo": "La promesa del Redentor",
+      "dia": "Martes",
+      "fecha": "2026-07-07",
+      "texto": "Inmediatamente después de la caída, Dios prometió un Redentor que vencería al enemigo.\n\nGénesis 3:15: 'Pondré enemistad entre ti y la mujer, entre tu simiente y la simiente de ella; ella te herirá en la cabeza, y tú le herirás en el calcañar.'",
+      "versiculoClave": "Génesis 3:15",
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/escuela-sabatica/audio/ss-003.mp3",
+      "videoUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/escuela-sabatica/video/ss-003.mp4",
+      "reseña": { "audio": "Disponible", "video": "Disponible", "diseñoOriginal": "Sí", "autor": "Departamento de Escuela Sabática" },
+      "descargado": false
+    }
+  ]
+}

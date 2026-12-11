@@ -1,0 +1,68 @@
+{
+  "modulo": "himnario",
+  "version": "1.0.0",
+  "himnos": [
+    {
+      "id": "him-001",
+      "numero": 1,
+      "titulo": "Canto Santo",
+      "tipo": "cantado",
+      "autor": "Autor Tradicional",
+      "anio": 1850,
+      "letra": "Canto santo, canto de alabanza,\nal Señor nuestro elevaré.\nEn su templo con gozo entraremos,\nSu nombre bendeciré.",
+      "estrofas": [
+        {
+          "numero": 1,
+          "titulo": "Estrofa 1",
+          "acordes": "G   D   Em   C",
+          "texto": "Canto santo, canto de alabanza,\nal Señor nuestro elevaré.\nEn su templo con gozo entraremos,\nSu nombre bendeciré."
+        },
+        {
+          "numero": 2,
+          "titulo": "Estrofa 2",
+          "acordes": "C   G   Am   F",
+          "texto": "Aleluya, alabad al Señor,\nSu misericordia es eterna.\nCantemos con gozo su amor,\nQue nos guía cada día."
+        }
+      ],
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/audios/himnario/cantado/001.mp3",
+      "descargado": false
+    },
+    {
+      "id": "him-002",
+      "numero": 2,
+      "titulo": "Alabaré",
+      "tipo": "cantado",
+      "autor": "Autor Tradicional",
+      "anio": 1900,
+      "letra": "Alabaré, alabaré,\na mi Salvador alabaré.\nCon todo mi corazón,\nlo alabaré por siempre más.",
+      "estrofas": [
+        {
+          "numero": 1,
+          "titulo": "Estrofa 1",
+          "acordes": "G   C   D   G",
+          "texto": "Alabaré, alabaré,\na mi Salvador alabaré.\nCon todo mi corazón,\nlo alabaré por siempre más."
+        },
+        {
+          "numero": 2,
+          "titulo": "Estrofa 2",
+          "acordes": "Em   C   G   D",
+          "texto": "Su amor es grande y eterno,\nSu gracia me alcanza.\nCantaré su nombre siempre,\nmi vida le entregaré."
+        }
+      ],
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/audios/himnario/cantado/002.mp3",
+      "descargado": false
+    },
+    {
+      "id": "him-003",
+      "numero": 3,
+      "titulo": "Paz Perfecta",
+      "tipo": "instrumental",
+      "autor": "Autor Tradicional",
+      "anio": 1920,
+      "letra": "",
+      "estrofas": [],
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/audios/himnario/instrumental/003.mp3",
+      "descargado": false
+    }
+  ]
+}

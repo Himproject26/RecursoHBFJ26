@@ -1,0 +1,38 @@
+{
+  "modulo": "las-28-creencias",
+  "version": "1.0.0",
+  "creencias": [
+    {
+      "id": "lc-001",
+      "numero": 1,
+      "titulo": "Las Santas Escrituras",
+      "texto": "Las Santas Escrituras, Antiguo y Nuevo Testamento, son la Palabra de Dios dada por inspiración divina.\n\n2 Timoteo 3:16: 'Toda la Escritura es inspirada por Dios, y útil para enseñar, para redargüir, para corregir, para instruir en justicia.'",
+      "icono": "📖",
+      "categoria": "Dios"
+    },
+    {
+      "id": "lc-002",
+      "numero": 2,
+      "titulo": "La Trinidad",
+      "texto": "Hay un solo Dios: Padre, Hijo y Espíritu Santo, una unión de tres coherentes eternos.\n\nMateo 28:19: 'Portanto, id, fazei discípulos de todas as nações, batizando-os em nome do Pai, e do Filho, e do Espírito Santo.'",
+      "icono": "🔺",
+      "categoria": "Dios"
+    },
+    {
+      "id": "lc-003",
+      "numero": 3,
+      "titulo": "El Padre",
+      "texto": "Dios el Padre eterno es el Creador, el Fuente, el Sostenedor y el Soberano de toda creación.\n\n1 Corintios 8:6: 'Pero para nosotros hay un solo Dios, el Padre, de quien somos todas las cosas, y para Él vivimos...'",
+      "icono": "👑",
+      "categoria": "Dios"
+    },
+    {
+      "id": "lc-004",
+      "numero": 4,
+      "titulo": "El Hijo",
+      "texto": "Dios el Hijo eterno se encarnó en Jesucristo. Por medio de Él fueron creadas todas las cosas.\n\nJuan 1:1-3: 'En el principio era el Verbo, y el Verbo estaba con Dios, y el Verbo era Dios. Él era en el principio con Dios. Todas las cosas fueron hechas por medio de él...'",
+      "icono": "✝️",
+      "categoria": "Dios"
+    }
+  ]
+}

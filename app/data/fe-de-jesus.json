@@ -1,0 +1,36 @@
+{
+  "modulo": "fe-de-jesus",
+  "version": "1.0.0",
+  "lecciones": [
+    {
+      "id": "fj-001",
+      "titulo": "¿Quién es Jesús?",
+      "numero": 1,
+      "texto": "Jesús es el Hijo de Dios, enviado al mundo para salvar a la humanidad.\n\nJuan 1:14: 'Y el Verbo se hizo carne, y habitó entre nosotros (y vimos su gloria, gloria como del unigénito del Padre), lleno de gracia y de verdad.'\n\nPregunta de reflexión: ¿Qué significa para ti que Jesús sea el Hijo de Dios?",
+      "resolucion": "",
+      "avance": 0,
+      "completado": false,
+      "icono": "🟢"
+    },
+    {
+      "id": "fj-002",
+      "titulo": "El amor de Jesús",
+      "numero": 2,
+      "texto": "Jesús demostró su amor máximo dando su vida por nosotros en la cruz.\n\nJuan 15:13: 'Nadie tiene mayor amor que este, que uno dé su vida por sus amigos.'\n\nPregunta de reflexión: ¿Cómo puedes demostrar el amor de Jesús a los demás esta semana?",
+      "resolucion": "",
+      "avance": 0,
+      "completado": false,
+      "icono": "🔴"
+    },
+    {
+      "id": "fj-003",
+      "titulo": "La fe en acción",
+      "numero": 3,
+      "texto": "La fe sin obras es muerta. Nuestra fe en Jesús debe reflejarse en nuestras acciones.\n\nSantiago 2:17: 'Así también la fe, si no tiene obras, es muerta en sí misma.'\n\nPregunta de reflexión: ¿Qué acción concreta puedes hacer para poner tu fe en práctica?",
+      "resolucion": "",
+      "avance": 0,
+      "completado": false,
+      "icono": "🟡"
+    }
+  ]
+}

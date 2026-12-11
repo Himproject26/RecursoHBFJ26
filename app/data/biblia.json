@@ -1,0 +1,84 @@
+{
+  "modulo": "biblia",
+  "version": "1.0.0",
+  "versiones": [
+    {
+      "id": "bib-001",
+      "nombre": "Reina Valera 1960",
+      "abreviatura": "RVR1960",
+      "libros": [
+        {
+          "id": "gen",
+          "nombre": "Génesis",
+          "capitulos": [
+            {
+              "numero": 1,
+              "versiculos": [
+                { "numero": 1, "texto": "En el principio creó Dios los cielos y la tierra." },
+                { "numero": 2, "texto": "Y la tierra estaba desordenada y vacía, y las tinieblas estaban sobre la faz del abismo..." },
+                { "numero": 3, "texto": "Y dijo Dios: Sea la luz; y fue la luz." }
+              ]
+            },
+            {
+              "numero": 2,
+              "versiculos": [
+                { "numero": 1, "texto": "Así fueron acabados los cielos y la tierra, y todo su ejército." },
+                { "numero": 2, "texto": "Y acabó Dios en el día séptimo su obra que había hecho; y reposó en el día séptimo..." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "jo",
+          "nombre": "Job",
+          "capitulos": [
+            {
+              "numero": 1,
+              "versiculos": [
+                { "numero": 1, "texto": "Había un hombre en la tierra de Hus, que se llamaba Job; y era este hombre íntegro y recto..." },
+                { "numero": 21, "texto": "Jehová dio, y Jehová ha tomado; bendito sea el nombre de Jehová." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sal",
+          "nombre": "Salmos",
+          "capitulos": [
+            {
+              "numero": 23,
+              "versiculos": [
+                { "numero": 1, "texto": "Jehová es mi pastor; nada me faltará." },
+                { "numero": 4, "texto": "Aunque ande en el valle de la sombra de la muerte, no temeré mal alguno, porque tú estarás conmigo." }
+              ]
+            },
+            {
+              "numero": 91,
+              "versiculos": [
+                { "numero": 1, "texto": "El que habita al abrigo del Altísimo Morará bajo la sombra del Omnipotente." }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ju",
+          "nombre": "Juan",
+          "capitulos": [
+            {
+              "numero": 3,
+              "versiculos": [
+                { "numero": 16, "texto": "Pues de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna." }
+              ]
+            },
+            {
+              "numero": 14,
+              "versiculos": [
+                { "numero": 6, "texto": "Jesús le dijo: Yo soy el camino, y la verdad, y la vida; nadie viene al Padre, sino por mí." }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
