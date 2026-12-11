@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "fe360-api",
+  "main": "src/worker.js",
   "compatibility_date": "2025-04-01",
   "d1_databases": [
     {
