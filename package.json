@@ -1,0 +1,16 @@
+{
+  "name": "fe360",
+  "version": "1.0.0",
+  "description": "FE360 — Aplicación local-first de recursos cristianos adventistas",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "serve . -p 8080",
+    "build": "echo 'Build listo para despliegue estático'",
+    "lint": "echo 'Lint pendiente'",
+    "test": "echo 'Pruebas pendientes'"
+  },
+  "keywords": ["pwa", "local-first", "adventista", "himnario", "biblia"],
+  "author": "RecursoHBFJ26",
+  "license": "MIT"
+}

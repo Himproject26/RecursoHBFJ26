@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <title>FE360 — Recursos Cristianos</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="ui/styles/theme.css">
+  <script type="module" src="core/config.js"></script>
+  <script type="module" src="core/storage.js"></script>
+  <script type="module" src="core/api.js"></script>
+  <script type="module" src="core/module-system.js"></script>
+  <script type="module" src="core/navigation.js"></script>
+  <script type="module" src="core/theme.js"></script>
+  <script type="module" src="core/errors.js"></script>
+  <script type="module" src="services/auth.js"></script>
+  <script type="module" src="services/sync.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-content">
+      <button class="btn-menu" aria-label="Menú principal">☰</button>
+      <h1 class="app-title">FE360</h1>
+      <button class="btn-theme" aria-label="Cambiar tema">🌓</button>
+    </div>
+  </header>
+
+  <nav class="app-nav" id="app-nav">
+    <ul class="nav-list">
+      <li><a href="#/" class="nav-link active">Inicio</a></li>
+      <li><a href="#/himnario" class="nav-link">Himnario</a></li>
+      <li><a href="#/biblia" class="nav-link">Biblia</a></li>
+      <li><a href="#/escuela-sabatica" class="nav-link">Escuela Sabática</a></li>
+      <li><a href="#/devocion-matutina" class="nav-link">Devoción Matutina</a></li>
+      <li><a href="#/fe-de-jesus" class="nav-link">Fe de Jesús</a></li>
+      <li><a href="#/las-28-creencias" class="nav-link">Las 28 Creencias</a></li>
+      <li><a href="#/clubes-ja" class="nav-link">Clubes y JA</a></li>
+      <li><a href="#/calendario" class="nav-link">Calendario</a></li>
+    </ul>
+  </nav>
+
+  <main class="app-main" id="app-container">
+    <section class="welcome">
+      <h2>Bienvenido a FE360</h2>
+      <p>Aplicación local-first de recursos cristianos adventistas.</p>
+      <p><strong>Estado:</strong> Arquitectura base lista. Módulo piloto: Himnario.</p>
+      <div class="status-indicator">
+        <span class="status-dot online"></span>
+        <span>Conectado</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>FE360 v1.0.0 — Local-first · Sin anuncios · Contenido offline</p>
+    <p>Créditos a las fuentes originales de cada módulo</p>
+  </footer>
+
+  <script type="module">
+    import { navigation } from './core/navigation.js';
+    import { theme } from './core/theme.js';
+    import { moduleSystem } from './core/module-system.js';
+
+    const container = document.getElementById('app-container');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const btnTheme = document.querySelector('.btn-theme');
+
+    // Navegación básica
+    navigation.setContainer(container);
+
+    navigation.registerRoute('#/', async () => {
+      container.innerHTML = `
+        <section class="welcome">
+          <h2>Bienvenido a FE360</h2>
+          <p>Aplicación local-first de recursos cristianos adventistas.</p>
+          <p><strong>Estado:</strong> Arquitectura base lista. Módulo piloto: Himnario.</p>
+        </section>
+      `;
+    });
+
+    navigation.registerRoute('/himnario', async () => {
+      container.innerHTML = `
+        <section class="module-view">
+          <h2>Himnario (Piloto)</h2>
+          <p>Módulo en desarrollo. Próximamente: búsqueda, letras con acordes, reproducción de audio desde Cloudflare R2.</p>
+        </section>
+      `;
+    });
+
+    navigation.registerRoute('/biblia', async () => {
+      container.innerHTML = '<section class="module-view"><h2>Biblia</h2><p>Próximamente</p></section>';
+    });
+
+    navigation.registerRoute('/escuela-sabatica', async () => {
+      container.innerHTML = '<section class="module-view"><h2>Escuela Sabática</h2><p>Próximamente</p></section>';
+    });
+
+    navigation.registerRoute('/devocion-matutina', async () => {
+      container.innerHTML = '<section class="module-view"><h2>Devoción Matutina</h2><p>Próximamente</p></section>';
+    });
+
+    navigation.registerRoute('/fe-de-jesus', async () => {
+      container.innerHTML = '<section class="module-view"><h2>Fe de Jesús</h2><p>Próximamente</p></section>';
+    });
+
+    navigation.registerRoute('/las-28-creencias', async () => {
+      container.innerHTML = '<section class="module-view"><h2>Las 28 Creencias</h2><p>Próximamente</p></section>';
+    });
+
+    navigation.registerRoute('/clubes-ja', async () => {
+      container.innerHTML = '<section class="module-view"><h2>Clubes y JA</h2><p>Próximamente</p></section>';
+    });
+
+    navigation.registerRoute('/calendario', async () => {
+      container.innerHTML = '<section class="module-view"><h2>Calendario</h2><p>Próximamente</p></section>';
+    });
+
+    // Inicializar navegación
+    const initialPath = window.location.pathname || '#/';
+    navigation.navigate(initialPath);
+    navigation.start();
+
+    // Manejar clics en enlaces de navegación
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const href = link.getAttribute('href');
+        navigation.navigate(href);
+        navLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      });
+    });
+
+    // Cambiar tema
+    btnTheme.addEventListener('click', () => {
+      theme.toggle();
+    });
+
+    // Cerrar menú al hacer clic en un enlace (móvil)
+    const nav = document.getElementById('app-nav');
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        nav.classList.remove('open');
+      });
+    });
+
+    // Botón menú móvil
+    const btnMenu = document.querySelector('.btn-menu');
+    btnMenu.addEventListener('click', () => {
+      nav.classList.toggle('open');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "id": "himnario",
+  "name": "Himnario",
+  "version": "1.0.0",
+  "description": "Himnario Adventista - Cantado e Instrumental",
+  "tipo": "audio",
+  "entradas": [
+    "cantado",
+    "instrumental"
+  ],
+  "caracteristicas": [
+    "busqueda-por-numero",
+    "busqueda-por-titulo",
+    "letras-por-estrofas",
+    "acordes",
+    "descarga-offline"
+  ],
+  "creditos": {
+    "fuente": "himnario.clopezpro.com",
+    "repositorio": "github.com/clopezpro/himnario_adventista",
+    "referencia_app": "mx.daro.himnario"
+  }
+}
