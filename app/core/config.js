@@ -18,7 +18,7 @@ const CONFIG = {
     secretAccessKey: '',
   },
   api: {
-    baseUrl: 'https://fe360-api.solproject130.workers.dev',
+    baseUrl: '',
     apiKey: '',
   },
   storage: {
