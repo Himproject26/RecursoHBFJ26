@@ -1,10 +1,18 @@
 # Reglas permanentes para el proyecto RecursoHBFJ26
 
-## REGLA ESTRICTA — NUNCA subas archivos multimedia ni pesados a GitHub
+## REGLA ESTRICTA — Cloudflare R2 (archivos-fe360)
 
-- Todos los archivos multimedia (`.mp3`, `.wav`, `.ogg`, `.m4a`, `.flac`, `.mp4`, etc.) y archivos pesados (`.zip`, etc.) deben subirse **EXCLUSIVAMENTE a Cloudflare R2** usando:
-  ```
-  wrangler r2 object put audios-fe360/NOMBRE_LIMPIO --file="RUTA_ORIGEN" --remote
-  ```
-- Solo los archivos `.json` ligeros van a la carpeta `/datos` en GitHub (base `https://pages.dev`).
-- Los enlaces públicos se entregan siempre usando la dirección base `https://pages.dev`.
+NUNCA subas archivos multimedia ni pesados a GitHub.
+
+**Bucket de Cloudflare R2:** `archivos-fe360`
+**URL pública base:** `https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev`
+
+Todos los archivos multimedia (`.mp3`, `.wav`, `.ogg`, `.m4a`, `.flac`, `.mp4`, etc.) y archivos pesados (`.zip`, etc.) deben subirse **EXCLUSIVAMENTE** al bucket `archivos-fe360` ejecutando:
+
+```
+npx wrangler r2 object put archivos-fe360/NOMBRE_LIMPIO --file="RUTA_ORIGEN" --remote
+```
+
+Solo los archivos `.json` ligeros van a la carpeta `/datos` en GitHub (base `https://pages.dev`).
+
+Los enlaces públicos se entregan siempre usando la dirección base `https://pages.dev` para los archivos de `/datos` y `https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev` para los archivos subidos a R2.
