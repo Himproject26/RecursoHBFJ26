@@ -1,0 +1,9 @@
+# wrangler.toml — Configuración de Cloudflare Pages (proyecto: adventia)
+name = "adventia"
+compatibility_date = "2025-04-01"
+
+[pages]
+build_output_dir = "app"
+
+[observability]
+enabled = true

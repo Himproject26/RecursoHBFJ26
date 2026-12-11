@@ -15,5 +15,8 @@
       "binding": "ARCHIVOS_FE360",
       "bucket_name": "archivos-fe360"
     }
-  ]
+  ],
+  "observability": {
+    "enabled": true
+  }
 }
