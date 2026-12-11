@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fe360-api",
+  "compatibility_date": "2025-04-01",
+  "d1_databases": [
+    {
+      "binding": "recurso_hbfj26_db",
+      "database_name": "recurso-hbfj26-db",
+      "database_id": "d2877c7a-7e84-44b6-8df9-7407a972c91c"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "ARCHIVOS_FE360",
+      "bucket_name": "archivos-fe360"
+    }
+  ]
+}
