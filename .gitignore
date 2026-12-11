@@ -9,3 +9,22 @@
 
 # Carpeta de audios — se ignora completamente
 audios/
+
+# Dependencias de Node.js — residuos de código
+node_modules/
+
+# Builds de Android y Capacitor — residuos generados
+android/app/build/
+android/.gradle/
+android/gradlew
+android/gradlew.bat
+android/local.properties
+*.iml
+
+# Archivos temporales y respaldos
+*.bak
+*.tmp
+*.log
+.env
+.DS_Store
+Thumbs.db
