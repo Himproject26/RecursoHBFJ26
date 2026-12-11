@@ -1,4 +1,4 @@
-{
+﻿{
   "modulo": "himnario",
   "version": "1.0.0",
   "himnos": [
@@ -9,7 +9,7 @@
       "tipo": "cantado",
       "autor": "Autor Tradicional",
       "anio": 1850,
-      "letra": "Canto santo, canto de alabanza,\nal Señor nuestro elevaré.\nEn su templo con gozo entraremos,\nSu nombre bendeciré.",
+      "tono": "G mayor",
       "estrofas": [
         {
           "numero": 1,
@@ -22,6 +22,12 @@
           "titulo": "Estrofa 2",
           "acordes": "C   G   Am   F",
           "texto": "Aleluya, alabad al Señor,\nSu misericordia es eterna.\nCantemos con gozo su amor,\nQue nos guía cada día."
+        },
+        {
+          "numero": 3,
+          "titulo": "Estrofa 3",
+          "acordes": "Em   C   G   D",
+          "texto": "Glorioso es Su nombre santo,\nDigno de toda alabanza.\nPor siempre cantaré Su amor,\nMi vida en Su mano puesta."
         }
       ],
       "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/audios/himnario/cantado/001.mp3",
@@ -34,7 +40,7 @@
       "tipo": "cantado",
       "autor": "Autor Tradicional",
       "anio": 1900,
-      "letra": "Alabaré, alabaré,\na mi Salvador alabaré.\nCon todo mi corazón,\nlo alabaré por siempre más.",
+      "tono": "G mayor",
       "estrofas": [
         {
           "numero": 1,
@@ -59,9 +65,59 @@
       "tipo": "instrumental",
       "autor": "Autor Tradicional",
       "anio": 1920,
-      "letra": "",
+      "tono": "Do mayor",
       "estrofas": [],
       "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/audios/himnario/instrumental/003.mp3",
+      "descargado": false
+    },
+    {
+      "id": "him-004",
+      "numero": 4,
+      "titulo": "Maravillosa Gracia",
+      "tipo": "cantado",
+      "autor": "John Newton",
+      "anio": 1779,
+      "tono": "Fa mayor",
+      "estrofas": [
+        {
+          "numero": 1,
+          "titulo": "Estrofa 1",
+          "acordes": "Fa   Do   Fa   Sol7",
+          "texto": "Maravillosa gracia, qué dulce es el sonido,\nQue salvó a un pecador como yo;\nYo estaba perdido, pero ahora soy hallado,\nEstaba ciego, pero ahora veo."
+        },
+        {
+          "numero": 2,
+          "titulo": "Estrofa 2",
+          "acordes": "Sol7   Do   Sol7   Fa",
+          "texto": "La gracia que enseñó a mi corazón temer,\nY la gracia que mis miedos alivió;\nCuán preciosa pareció esa gracia\nEn el momento en que creí."
+        }
+      ],
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/audios/himnario/cantado/004.mp3",
+      "descargado": false
+    },
+    {
+      "id": "him-005",
+      "numero": 5,
+      "titulo": "Cerca de Ti",
+      "tipo": "cantado",
+      "autor": "Fanny J. Crosby",
+      "anio": "1875",
+      "tono": "Sol mayor",
+      "estrofas": [
+        {
+          "numero": 1,
+          "titulo": "Estrofa 1",
+          "acordes": "Sol   Do   Sol   Re7",
+          "texto": "Cerca de Ti, Señor, quiero estar,\nEn Tu presencia encontrar paz;\nTu amor me guía, Tu luz me alumbra,\nY en Ti mi corazón confía."
+        },
+        {
+          "numero": 2,
+          "titulo": "Estrofa 2",
+          "acordes": "Do   Sol   Do   Fa",
+          "texto": "Aunque la tormenta venga a mi vida,\nTú eres mi refugio seguro;\nEn Tus manos estoy protegido,\nY nada me hará temblar."
+        }
+      ],
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/audios/himnario/cantado/005.mp3",
       "descargado": false
     }
   ]

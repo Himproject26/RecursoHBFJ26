@@ -1,31 +1,31 @@
-{
+﻿{
   "modulo": "clubes-ja",
   "version": "1.0.0",
   "fuente": "mundoja.org",
   "secciones": [
     {
       "id": "cj-001",
-      "titulo": "¿Qué son los Clubes?",
-      "contenido": "Los Clubes de Aventureros y Muchachos Mayores son programas diseñados para ayudar a los niños y jóvenes a desarrollarse física, mental, social y espiritualmente.\n\nA través de actividades al aire libre, clases especiales, servicio comunitario y adoración, los miembros crecen en su relación con Dios y con los demás.",
-      "icono": "🏕️"
+      "titulo": "Club de Aventureros",
+      "edad": "6 a 9 años",
+      "descripcion": "Programa diseñado para niños de 6 a 9 años, que busca desarrollar su carácter, habilidades sociales y espirituales a través de actividades al aire libre, clases bíblicas y proyectos de servicio.",
+      "actividades": ["Caminatas en la naturaleza", "Manualidades", "Estudio bíblico", "Servicio comunitario"],
+      "insignias": ["Ayudante en el hogar", "Cocina", "Naturaleza", "Primeros auxilios"]
     },
     {
       "id": "cj-002",
-      "titulo": "Clase de Amigo",
-      "contenido": "La clase de Amigo es para niños de 10 años. Incluye requisitos de crecimiento espiritual, servicio, habilidades al aire libre y desarrollo personal.\n\nEntre los requisitos están: memorizar versículos bíblicos, participar en actividades de campamento, aprender sobre salud y seguridad, y completar clases especiales.",
-      "icono": "👦"
+      "titulo": "Club de Conquistadores",
+      "edad": "10 a 15 años",
+      "descripcion": "Movimiento mundial para jóvenes de 10 a 15 años, enfocado en el desarrollo físico, mental y espiritual a través de clases, acampadas, excursiones y actividades de liderazgo.",
+      "actividades": ["Acampadas", "Escalada", "Orientación", "Música", "Liderazgo"],
+      "insignias": ["Cocina al aire libre", "Seguridad", "Biblia", "Camping"]
     },
     {
       "id": "cj-003",
-      "titulo": "Clase de Compañero",
-      "contenido": "La clase de Compañero es para niños de 11 años. Se profundiza en el estudio bíblico, el liderazgo juvenil y el servicio a la comunidad.\n\nLos requisitos incluyen liderar una adoración, participar en un proyecto de servicio y completar clases especiales de habilidades.",
-      "icono": "👧"
-    },
-    {
-      "id": "cj-004",
-      "titulo": "Clase de Instructor",
-      "contenido": "La clase de Instructor es para jóvenes de 12 años. Se enfoca en el desarrollo de habilidades de liderazgo y el discipulado.\n\nLos requisitos incluyen estudiar la vida de Jesús, liderar actividades del club y completar clases especiales avanzadas.",
-      "icono": "👨‍🏫"
+      "titulo": "Jóvenes Adventistas (JA)",
+      "edad": "16 años en adelante",
+      "descripcion": "Ministerio para jóvenes y adultos jóvenes que busca fortalecer su fe, desarrollar liderazgo y servir a la comunidad a través de proyectos misioneros y actividades espirituales.",
+      "actividades": ["Misiones", "Estudio bíblico", "Servicio social", "Música cristiana"],
+      "insignias": ["Liderazgo", "Predicación", "Música", "Servicio"]
     }
   ]
 }

@@ -1,46 +1,39 @@
-{
+﻿{
   "modulo": "escuela-sabatica",
   "version": "1.0.0",
-  "trimestre": "Tercer Trimestre 2026",
   "lecciones": [
     {
       "id": "ss-001",
-      "numero": 1,
-      "titulo": "El origen y el propósito del hombre",
-      "dia": "Domingo",
-      "fecha": "2026-07-05",
-      "texto": "Dios creó al hombre a su imagen y semejanza. El propósito del hombre es glorificar a Dios y gozar de Él para siempre.\n\nGénesis 1:27 dice: 'Y creó Dios al hombre a su imagen, a imagen de Dios lo creó; varón y hembra los creó.'\n\nEste estudio nos invita a reflexionar sobre nuestro propósito divino y nuestra responsabilidad como portadores de la imagen de Dios.",
-      "versiculoClave": "Génesis 1:27",
-      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/escuela-sabatica/audio/ss-001.mp3",
-      "videoUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/escuela-sabatica/video/ss-001.mp4",
-      "reseña": { "audio": "Disponible", "video": "Disponible", "diseñoOriginal": "Sí", "autor": "Departamento de Escuela Sabática" },
-      "descargado": false
+      "titulo": "Lección 1: El amor de Dios",
+      "dia": "Sábado",
+      "semana": 1,
+      "contenido": "Esta lección habla del amor infinito de Dios hacia la humanidad. Dios nos ama con un amor eterno y constante, no importa nuestras circunstancias. En Juan 3:16 leemos: "Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna". Este amor es la base de nuestra fe y la motivación para compartir con otros.",
+      "versiculoClave": "Juan 3:16",
+      "puntosClave": ["Dios nos ama incondicionalmente", "El amor de Dios se manifestó en Jesús", "Debemos reflejar ese amor a los demás"],
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/audios/escuela-sabatica/leccion-001.mp3",
+      "videoUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/videos/escuela-sabatica/leccion-001.mp4"
     },
     {
       "id": "ss-002",
-      "numero": 2,
-      "titulo": "La caída y sus consecuencias",
-      "dia": "Lunes",
-      "fecha": "2026-07-06",
-      "texto": "La entrada del pecado en el mundo a través de Adán y Eva tuvo consecuencias para toda la humanidad.\n\nRomanos 5:12: 'Por tanto, como por un hombre el pecado entró en el mundo, y por el pecado la muerte, y así la muerte pasó a todos los hombres, porque todos pecaron.'\n\nPero Dios ya tenía un plan de redención.",
-      "versiculoClave": "Romanos 5:12",
-      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/escuela-sabatica/audio/ss-002.mp3",
-      "videoUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/escuela-sabatica/video/ss-002.mp4",
-      "reseña": { "audio": "Disponible", "video": "Disponible", "diseñoOriginal": "Sí", "autor": "Departamento de Escuela Sabática" },
-      "descargado": false
+      "titulo": "Lección 2: La creación",
+      "dia": "Domingo",
+      "semana": 1,
+      "contenido": "En esta lección estudiamos el relato de la creación en Génesis 1-2. Dios creó el mundo en seis días y descansó en el séptimo, estableciendo el sábado como día de descanso y adoración. Cada día de la creación revela la sabiduría y el poder de Dios.",
+      "versiculoClave": "Génesis 1:1",
+      "puntosClave": ["Dios es el Creador de todo", "El sábado es día de descanso", "La creación refleja la gloria de Dios"],
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/audios/escuela-sabatica/leccion-002.mp3",
+      "videoUrl": null
     },
     {
       "id": "ss-003",
-      "numero": 3,
-      "titulo": "La promesa del Redentor",
-      "dia": "Martes",
-      "fecha": "2026-07-07",
-      "texto": "Inmediatamente después de la caída, Dios prometió un Redentor que vencería al enemigo.\n\nGénesis 3:15: 'Pondré enemistad entre ti y la mujer, entre tu simiente y la simiente de ella; ella te herirá en la cabeza, y tú le herirás en el calcañar.'",
-      "versiculoClave": "Génesis 3:15",
-      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/escuela-sabatica/audio/ss-003.mp3",
-      "videoUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/escuela-sabatica/video/ss-003.mp4",
-      "reseña": { "audio": "Disponible", "video": "Disponible", "diseñoOriginal": "Sí", "autor": "Departamento de Escuela Sabática" },
-      "descargado": false
+      "titulo": "Lección 3: El pecado y la redención",
+      "dia": "Lunes",
+      "semana": 1,
+      "contenido": "Adán y Eva desobedecieron a Dios en el jardín del Edén, introduciendo el pecado en el mundo. Sin embargo, Dios tuvo un plan de redención desde antes de la fundación del mundo, enviando a su Hijo para salvarnos.",
+      "versiculoClave": "Romanos 5:8",
+      "puntosClave": ["El pecado entró por Adán", "Jesús es nuestro Redentor", "La gracia es mayor que el pecado"],
+      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/audios/escuela-sabatica/leccion-003.mp3",
+      "videoUrl": null
     }
   ]
 }

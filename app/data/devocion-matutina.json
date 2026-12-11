@@ -1,47 +1,47 @@
-{
+﻿{
   "modulo": "devocion-matutina",
   "version": "1.0.0",
-  "periodo": "Tercer Trimestre 2026",
+  "categorias": [
+    { "id": "adultos", "nombre": "Adultos", "descripcion": "Matutinos para adultos" },
+    { "id": "jovenes", "nombre": "Jóvenes", "descripcion": "Matutinos para jóvenes" },
+    { "id": "ninos", "nombre": "Niños", "descripcion": "Matutinos para niños" },
+    { "id": "damas", "nombre": "Damas", "descripcion": "Matutinos para damas" }
+  ],
   "matinales": [
     {
       "id": "dm-001",
-      "tipo": "adultos",
-      "titulo": "Confía en el Señor",
-      "fecha": "2026-07-06",
-      "texto": "Confía en Jehová de todo tu corazón, y no te apoyes en tu propia prudencia. Reconócelo en todos tus caminos, y Él enderezará tus sendas.\n\nProverbios 3:5-6 nos recuerda que nuestra confianza debe estar en Dios, no en nuestro propio entendimiento. Cuando entregamos nuestras preocupaciones al Señor, Él nos guía por el camino correcto.\n\nOración: Señor, entrego mi día en Tus manos. Confío en que Tú guiarás mis pasos y enderezarás mis sendas. Amén.",
-      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/devocion-matutina/adultos/dm-001.mp3",
-      "videoUrl": null,
-      "descargado": false
+      "titulo": "Comenzando el día con Dios",
+      "categoria": "adultos",
+      "fecha": "2026-01-01",
+      "contenido": "Cada mañana es una nueva oportunidad de experimentar la gracia de Dios. Antes de comenzar tus actividades, tómate un momento para orar, leer la Palabra y entregar tu día al Señor. Como dice el Salmo 5:3: "Jehová, por la mañana oirás mi voz; por la mañana te presentaré mi ruego, y velaré"."
     },
     {
       "id": "dm-002",
-      "tipo": "jovenes",
-      "titulo": "Sé valiente y firme",
-      "fecha": "2026-07-06",
-      "texto": "He aquí que te mando: Sé fuerte y valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo dondequiera que vayas.\n\nJosué 1:9 es un recordatorio de que Dios nos acompaña en cada desafío. No importa cuán difícil sea la situación, Él está contigo.\n\nOración: Dios mío, dame valor para enfrentar este día sabiendo que Tú estás conmigo. Amén.",
-      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/devocion-matutina/jovenes/dm-002.mp3",
-      "videoUrl": null,
-      "descargado": false
+      "titulo": "La misericordia se renueva",
+      "categoria": "adultos",
+      "fecha": "2026-01-02",
+      "contenido": "Las misericordias de Jehová son la causa de que no seamos consumidos, porque no cesaron sus compasiones. Son nuevas cada mañana; grande es tu fidelidad (Lamentaciones 3:22-23). Hoy tienes una nueva oportunidad de experimentar el amor de Dios."
     },
     {
       "id": "dm-003",
-      "tipo": "ninos",
-      "titulo": "Jesús ama a los niños",
-      "fecha": "2026-07-06",
-      "texto": "Dejad a los niños venir a mí, y no se lo estorbéis; de los tales es el reino de los cielos.\n\nMateo 19:14 nos muestra el amor especial que Jesús tiene por los niños. Tú eres importante para Él.\n\nOración: Jesús, gracias por amarme y por tenerme en Tu corazón. Amén.",
-      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/devocion-matutina/ninos/dm-003.mp3",
-      "videoUrl": null,
-      "descargado": false
+      "titulo": "Confía en Él",
+      "categoria": "jovenes",
+      "fecha": "2026-01-01",
+      "contenido": "Joven, no temas el futuro porque Dios ya está allí. Confía en Él con todo tu corazón y no te apoyes en tu propia inteligencia. Él enderezará tus sendas (Proverbios 3:5-6)."
     },
     {
       "id": "dm-004",
-      "tipo": "damas",
-      "titulo": "Mujer virtuosa",
-      "fecha": "2026-07-06",
-      "texto": "Mujer virtuosa, ¿quién la hallará? Su precio es mucho más que las perlas.\n\nProverbios 31:10 celebra el valor y la dignidad de la mujer que teme a Dios.\n\nOración: Señor, ayúdame a ser una mujer que Te honre en todo lo que hago. Amén.",
-      "audioUrl": "https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/devocion-matutina/damas/dm-004.mp3",
-      "videoUrl": null,
-      "descargado": false
+      "titulo": "Jesús te ama",
+      "categoria": "ninos",
+      "fecha": "2026-01-01",
+      "contenido": "Querido niño, Jesús te ama mucho. Él quiere ser tu mejor amigo. Cada día puedes hablar con Él en oración y Él te escuchará."
+    },
+    {
+      "id": "dm-005",
+      "titulo": "Mujer de fe",
+      "categoria": "damas",
+      "fecha": "2026-01-01",
+      "contenido": "Querida hermana, eres una mujer valiosa ante los ojos de Dios. Él tiene planes de bien para ti y te acompaña en cada paso de tu día."
     }
   ]
 }

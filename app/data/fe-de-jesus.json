@@ -1,36 +1,36 @@
-{
+﻿{
   "modulo": "fe-de-jesus",
   "version": "1.0.0",
   "lecciones": [
     {
       "id": "fj-001",
-      "titulo": "¿Quién es Jesús?",
-      "numero": 1,
-      "texto": "Jesús es el Hijo de Dios, enviado al mundo para salvar a la humanidad.\n\nJuan 1:14: 'Y el Verbo se hizo carne, y habitó entre nosotros (y vimos su gloria, gloria como del unigénito del Padre), lleno de gracia y de verdad.'\n\nPregunta de reflexión: ¿Qué significa para ti que Jesús sea el Hijo de Dios?",
+      "titulo": "Lección 1: ¿Qué es la fe?",
+      "contenido": "La fe es la certeza de lo que se espera, la convicción de lo que no se ve (Hebreos 11:1). Creer en Jesús significa confiar plenamente en Él, entregar nuestra vida a Su cuidado y seguir Sus enseñanzas. La fe no es solo creer que Dios existe, sino confiar en que Él cumple Sus promesas.",
+      "versiculoClave": "Hebreos 11:1",
+      "preguntas": ["¿Qué significa tener fe en Jesús?", "¿Cómo puedo crecer en mi fe diariamente?", "¿Cuál es la diferencia entre creer y confiar?"],
+      "palomar": false,
       "resolucion": "",
-      "avance": 0,
-      "completado": false,
-      "icono": "🟢"
+      "avance": 0
     },
     {
       "id": "fj-002",
-      "titulo": "El amor de Jesús",
-      "numero": 2,
-      "texto": "Jesús demostró su amor máximo dando su vida por nosotros en la cruz.\n\nJuan 15:13: 'Nadie tiene mayor amor que este, que uno dé su vida por sus amigos.'\n\nPregunta de reflexión: ¿Cómo puedes demostrar el amor de Jesús a los demás esta semana?",
+      "titulo": "Lección 2: Arrepentimiento",
+      "contenido": "El arrepentimiento es cambiar de dirección, dejar el pecado y volverse a Dios. No es solo sentir tristeza, sino tomar una decisión de obedecer a Dios. Como dice Hechos 3:19: "Arrepiéntanse, pues, y conviértanse, para que sean borrados sus pecados"."
+      "versiculoClave": "Hechos 3:19",
+      "preguntas": ["¿Qué significa arrepentirse de verdad?", "¿Cómo sé que me he arrepentido?", "¿Qué cambios debo hacer en mi vida?"],
+      "palomar": false,
       "resolucion": "",
-      "avance": 0,
-      "completado": false,
-      "icono": "🔴"
+      "avance": 0
     },
     {
       "id": "fj-003",
-      "titulo": "La fe en acción",
-      "numero": 3,
-      "texto": "La fe sin obras es muerta. Nuestra fe en Jesús debe reflejarse en nuestras acciones.\n\nSantiago 2:17: 'Así también la fe, si no tiene obras, es muerta en sí misma.'\n\nPregunta de reflexión: ¿Qué acción concreta puedes hacer para poner tu fe en práctica?",
+      "titulo": "Lección 3: Bautismo",
+      "contenido": "El bautismo es un símbolo público de nuestra decisión de seguir a Jesús. Representa la muerte al pecado y la resurrección a una nueva vida en Cristo. Mateo 28:19 nos dice: "Id, pues, y haced discípulos a todas las lenguas, bautizándolos en el nombre del Padre, y del Hijo, y del Espíritu Santo"."
+      "versiculoClave": "Mateo 28:19",
+      "preguntas": ["¿Por qué es importante el bautismo?", "¿Qué simboliza el bautismo?", "¿Estoy listo para ser bautizado?"],
+      "palomar": false,
       "resolucion": "",
-      "avance": 0,
-      "completado": false,
-      "icono": "🟡"
+      "avance": 0
     }
   ]
 }
