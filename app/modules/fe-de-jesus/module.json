@@ -1,0 +1,13 @@
+{
+  "id": "fe-de-jesus",
+  "name": "Fe de Jesús",
+  "version": "1.0.0",
+  "icon": "✝️",
+  "desc": "Selector de lecciones",
+  "route": "/fe-de-jesus",
+  "tipo": "texto",
+  "caracteristicas": ["selector-lecciones", "preguntas", "textos-biblicos-flotantes", "palomar-cuadro", "mi-resolucion", "guardar-avance", "iconos-por-leccion", "favoritos", "subrayado"],
+  "creditos": {
+    "fuente": "datos/Fedejesus/la_fe_de_jesus.json"
+  }
+}

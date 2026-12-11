@@ -1,0 +1,10 @@
+/* Las 28 Creencias específico */
+.creencia-card {
+  cursor: pointer;
+  text-align: center;
+}
+.creencia-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.75rem;
+  display: block;
+}

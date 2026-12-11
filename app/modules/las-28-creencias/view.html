@@ -1,0 +1,29 @@
+<section class="module-view las-28-creencias-view">
+  <div class="search-bar">
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="lc-search" placeholder="Buscar por palabra, frase o título...">
+    </div>
+  </div>
+
+  <div class="content-grid" id="lc-grid">
+    <!-- Creencias cargadas dinámicamente -->
+  </div>
+
+  <div class="himno-detail hidden" id="lc-detalle">
+    <div class="himno-header">
+      <div>
+        <h1 class="himno-title" id="lc-titulo">Creencia</h1>
+        <p class="himno-subtitle" id="lc-numero">Número</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-sm btn-outline" onclick="app.guardarFavoritoLC()">★ Favorito</button>
+        <button class="btn btn-sm btn-outline" onclick="app.subrayarLC()">✏ Subrayar</button>
+      </div>
+    </div>
+    <div class="himno-lyrics" id="lc-contenido">
+      <!-- Contenido de la creencia -->
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleLC()">← Volver</button>
+  </div>
+</section>

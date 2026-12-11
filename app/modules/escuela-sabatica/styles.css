@@ -1,0 +1,17 @@
+/* Escuela Sabática específico */
+.leccion-card {
+  cursor: pointer;
+  border-left: 4px solid var(--primary);
+}
+.leccion-card.hoy {
+  border-left-color: var(--success);
+  background: var(--primary-light);
+}
+.dia-badge {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--primary);
+  color: white;
+  font-weight: 700;
+}

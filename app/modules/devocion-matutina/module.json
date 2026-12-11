@@ -1,0 +1,14 @@
+{
+  "id": "devocion-matutina",
+  "name": "Devoción Matutina",
+  "version": "1.0.0",
+  "icon": "🌅",
+  "desc": "Matinales niños/jóvenes/adultos/damas",
+  "route": "/devocion-matutina",
+  "tipo": "texto",
+  "caracteristicas": ["matinales-ninos", "matinales-jovenes", "matinales-adultos", "matinales-damas", "sin-anuncios", "periodo-en-curso-offline", "leer-en-voz-alta", "escuchar-audio", "ver-video"],
+  "creditos": {
+    "fuente": "devocionmatutina.com, devocionmatutina.app/es",
+    "referencia_app": "com.cryart.sabbathschool"
+  }
+}

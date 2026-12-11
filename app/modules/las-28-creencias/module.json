@@ -1,0 +1,14 @@
+{
+  "id": "las-28-creencias",
+  "name": "Las 28 Creencias",
+  "version": "1.0.0",
+  "icon": "📜",
+  "desc": "Búsqueda por palabra/frase/título",
+  "route": "/las-28-creencias",
+  "tipo": "texto",
+  "caracteristicas": ["busqueda-por-creencia", "busqueda-palabra", "busqueda-frase", "busqueda-titulo", "iconos-por-leccion", "favoritos", "subrayado"],
+  "creditos": {
+    "fuente": "datos/28creencias/creencias.json",
+    "servicio": "Cloudflare R2 archivos-fe360"
+  }
+}

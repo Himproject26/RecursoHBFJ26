@@ -1,0 +1,16 @@
+/* Calendario específico */
+.evento-card {
+  cursor: pointer;
+  border-left: 4px solid var(--success);
+}
+.evento-card.alerta {
+  border-left-color: var(--warning);
+}
+.alerta-badge {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--warning);
+  color: white;
+  font-weight: 700;
+}

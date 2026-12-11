@@ -1,0 +1,32 @@
+<section class="module-view fe-de-jesus-view">
+  <div class="search-bar">
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="fj-search" placeholder="Buscar lección o texto bíblico...">
+    </div>
+  </div>
+
+  <div class="content-list" id="fj-lista">
+    <!-- Lecciones cargadas dinámicamente -->
+  </div>
+
+  <div class="himno-detail hidden" id="fj-detalle">
+    <div class="himno-header">
+      <div>
+        <h1 class="himno-title" id="fj-titulo">Lección</h1>
+        <p class="himno-subtitle" id="fj-avance">Avance: 0%</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-sm btn-outline" onclick="app.guardarResolucionFJ()">📋 Mi Resolución</button>
+        <button class="btn btn-sm btn-outline" onclick="app.marcarCompletadoFJ()">✔ Completado</button>
+      </div>
+    </div>
+    <div class="himno-lyrics" id="fj-contenido">
+      <!-- Textos bíblicos flotantes -->
+    </div>
+    <div style="margin-top:1rem;">
+      <strong>Palomar:</strong> <span id="fj-palomar"></span>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleFJ()">← Volver</button>
+  </div>
+</section>

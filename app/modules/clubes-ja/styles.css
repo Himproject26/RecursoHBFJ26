@@ -1,0 +1,12 @@
+/* Clubes y JA específico */
+.seccion-card {
+  cursor: pointer;
+  border-left: 4px solid var(--warning);
+}
+.fuente-badge {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text-muted);
+}

@@ -1,0 +1,15 @@
+{
+  "id": "biblia",
+  "name": "Biblia",
+  "version": "1.0.0",
+  "icon": "📖",
+  "desc": "Selección de versiones",
+  "route": "/biblia",
+  "tipo": "texto",
+  "caracteristicas": ["seleccion-versiones", "busqueda-palabra", "busqueda-texto", "busqueda-versiculo", "busqueda-indicio", "lectura-voz", "favoritos", "subrayado", "comentario-adventista"],
+  "creditos": {
+    "fuente": "github.com/adventistaio/comentario-biblico-adventista-html",
+    "referencia_app": "com.aerobotsmisiones.bibliaycomentarioadventista, com.seventhday.bibliacomentario",
+    "web_referencia": "adventistgo.github.io"
+  }
+}

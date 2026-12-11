@@ -1,0 +1,41 @@
+<section class="module-view himnario-view">
+  <div class="search-bar">
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="himnario-search" placeholder="Buscar himno por número o título...">
+      <div class="tipo-selector">
+        <button class="btn btn-sm btn-outline tipo-btn active" data-tipo="cantado">Cantado</button>
+        <button class="btn btn-sm btn-outline tipo-btn" data-tipo="instrumental">Instrumental</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-list" id="himnario-lista">
+    <!-- Himnos cargados dinámicamente -->
+  </div>
+
+  <div class="himno-detail hidden" id="himno-detalle">
+    <div class="himno-header">
+      <div>
+        <span class="himno-number" id="detalle-numero">001</span>
+        <h1 class="himno-title" id="detalle-titulo">Título</h1>
+        <p class="himno-subtitle" id="detalle-subtitulo">Autor • Año</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-sm btn-outline" onclick="app.toggleFavoriteHimno()">★ Favorito</button>
+        <button class="btn btn-sm btn-outline" onclick="app.descargarHimno()">⬇ Descargar</button>
+      </div>
+    </div>
+    <div class="himno-lyrics" id="himno-letra">
+      <!-- Letras por estrofas -->
+    </div>
+    <div class="audio-player">
+      <h3 style="margin-bottom:0.75rem;">🎵 Audio</h3>
+      <audio controls id="himno-audio"></audio>
+      <div class="download-btn">
+        <button class="btn btn-primary btn-sm" onclick="app.abrirAudioR2()">Escuchar en Cloudflare R2</button>
+      </div>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleHimno()">← Volver</button>
+  </div>
+</section>

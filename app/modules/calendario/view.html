@@ -1,0 +1,62 @@
+<section class="module-view calendario-view">
+  <div class="search-bar">
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="cal-search" placeholder="Buscar eventos...">
+    </div>
+  </div>
+
+  <div style="display:flex; gap:0.5rem; margin-bottom:1rem; justify-content:flex-end;">
+    <button class="btn btn-primary btn-sm" onclick="app.abrirFormularioEvento()">+ Nuevo Evento</button>
+    <button class="btn btn-outline btn-sm" onclick="app.solicitarNotificaciones()">🔔 Activar Alertas</button>
+  </div>
+
+  <div class="content-list" id="cal-lista">
+    <!-- Eventos cargados dinámicamente -->
+  </div>
+
+  <div class="himno-detail hidden" id="cal-detalle">
+    <div class="himno-header">
+      <div>
+        <h1 class="himno-title" id="cal-titulo">Evento</h1>
+        <p class="himno-subtitle" id="cal-fecha">Fecha</p>
+      </div>
+    </div>
+    <div class="himno-lyrics" id="cal-contenido">
+      <!-- Detalles del evento -->
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleCal()">← Volver</button>
+  </div>
+
+  <div class="hidden" id="cal-formulario">
+    <div class="card">
+      <div class="card-header">
+        <h3>Nuevo Evento</h3>
+        <button class="btn btn-sm btn-outline" onclick="app.cerrarFormularioEvento()">×</button>
+      </div>
+      <div class="card-body">
+        <div class="form-group">
+          <label>Título</label>
+          <input type="text" id="cal-evento-titulo" placeholder="Título del evento">
+        </div>
+        <div class="form-group">
+          <label>Fecha y hora</label>
+          <input type="datetime-local" id="cal-evento-fecha">
+        </div>
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea id="cal-evento-desc" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:0.5rem; font-weight:normal;">
+            <input type="checkbox" id="cal-evento-alerta"> Activar alerta
+          </label>
+        </div>
+        <div class="form-group" style="display:flex; gap:0.5rem;">
+          <button class="btn btn-primary" onclick="app.guardarEvento()">Guardar</button>
+          <button class="btn btn-outline" onclick="app.cerrarFormularioEvento()">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

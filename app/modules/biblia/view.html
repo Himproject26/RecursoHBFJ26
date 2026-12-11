@@ -1,0 +1,34 @@
+<section class="module-view biblia-view">
+  <div class="search-bar">
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="biblia-search" placeholder="Buscar palabra, texto, versículo o índice...">
+    </div>
+  </div>
+
+  <div class="content-grid" id="biblia-grid">
+    <!-- Versiones y versículos cargados dinámicamente -->
+  </div>
+
+  <div class="himno-detail hidden" id="biblia-detalle">
+    <div class="himno-header">
+      <div>
+        <h1 class="himno-title" id="biblia-titulo">Versículo</h1>
+        <p class="himno-subtitle" id="biblia-referencia">Referencia</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-sm btn-outline" onclick="app.subrayarVersiculo()">✏ Subrayar</button>
+        <button class="btn btn-sm btn-outline" onclick="app.guardarFavoritoBiblia()">★ Favorito</button>
+        <button class="btn btn-sm btn-outline" onclick="app.leerVozBiblia()">🔊 Leer en voz alta</button>
+      </div>
+    </div>
+    <div class="himno-lyrics" id="biblia-contenido">
+      <!-- Texto del versículo -->
+    </div>
+    <div class="audio-player">
+      <h3 style="margin-bottom:0.75rem;">🔊 Audio del versículo</h3>
+      <audio controls id="biblia-audio"></audio>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleBiblia()">← Volver</button>
+  </div>
+</section>

@@ -1,0 +1,13 @@
+{
+  "id": "calendario",
+  "name": "Calendario de eventos",
+  "version": "1.0.0",
+  "icon": "📅",
+  "desc": "Actividades y alertas",
+  "route": "/calendario",
+  "tipo": "local",
+  "caracteristicas": ["guardar-actividades", "sistema-alertas", "almacenamiento-local"],
+  "creditos": {
+    "fuente": "FE360 local"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "clubes-ja",
+  "name": "Clubes y JA",
+  "version": "1.0.0",
+  "icon": "🤝",
+  "desc": "Contenido mundoja.org",
+  "route": "/clubes-ja",
+  "tipo": "texto",
+  "fuente": "mundoja.org",
+  "caracteristicas": ["contenido-estructurado-secciones", "sin-anuncios", "api-propia", "sin-almacenamiento-permanente-servidor"],
+  "creditos": {
+    "fuente": "mundoja.org"
+  }
+}

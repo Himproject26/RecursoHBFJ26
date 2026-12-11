@@ -1,0 +1,33 @@
+<section class="module-view escuela-sabatica-view">
+  <div class="search-bar">
+    <div class="search-container">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="ss-search" placeholder="Buscar lección, tema o versículo...">
+    </div>
+  </div>
+
+  <div class="content-list" id="ss-lista">
+    <!-- Lecciones del trimestre cargadas dinámicamente -->
+  </div>
+
+  <div class="himno-detail hidden" id="ss-detalle">
+    <div class="himno-header">
+      <div>
+        <h1 class="himno-title" id="ss-titulo">Lección</h1>
+        <p class="himno-subtitle" id="ss-dia">Día de la semana</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-sm btn-outline" onclick="app.verVideoSS()">▶ Video</button>
+        <button class="btn btn-sm btn-outline" onclick="app.verAudioSS()">🔊 Audio</button>
+        <button class="btn btn-sm btn-outline" onclick="app.guardarResenaSS()">📝 Reseña</button>
+      </div>
+    </div>
+    <div class="himno-lyrics" id="ss-contenido">
+      <!-- Contenido de la lección -->
+    </div>
+    <div style="margin-top:1rem; padding:1rem; background:var(--bg); border-radius:0.5rem; border:1px solid var(--border);">
+      <strong>Reseña:</strong> <span id="ss-resena">Audio, Video, Diseño original, Autor</span>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleSS()">← Volver</button>
+  </div>
+</section>

@@ -1,0 +1,9 @@
+/* Devoción Matutina específico */
+.devocion-matutina-view .tipo-btn.active {
+  background: var(--primary);
+  color: white;
+}
+.matutino-card {
+  cursor: pointer;
+  border-left: 4px solid var(--success);
+}
