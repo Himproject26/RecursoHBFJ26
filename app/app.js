@@ -1,497 +1,695 @@
-﻿/* ============================================================
-   FE360 — Lógica principal completa (todos los módulos)
-   Local-first, PWA, navegación, almacenamiento, módulos
-   ============================================================ */
+/* =========================================================================
+   FE360 — app.js (módulo ES)
+   App local-first con DATOS REALES servidos desde Cloudflare Pages (/data).
+   - Contenido grande: /data/*.json (614 himnos, 2 Biblias, 28 creencias, 42 lecciones)
+   - Datos pequenos del usuario: localStorage + sincronizacion via API global (/api/v1) + D1
+   ========================================================================= */
 
 const CONFIG = {
   appName: 'FE360',
-  version: '1.0.0',
-  r2Bucket: 'archivos-fe360',
-  r2PublicUrl: 'https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev',
+  version: '2.0.0',
+  r2: 'https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev',
+  api: '/api/v1',
+  modules: [
+    { id: 'himnario',        name: 'Himnario',          icon: '\u{1F3B5}', desc: 'Cantado e Instrumental', route: 'himnario' },
+    { id: 'biblia',          name: 'Biblia',            icon: '\u{1F4D6}', desc: 'RV1960 y LBLA', route: 'biblia' },
+    { id: 'escuela-sabatica',name: 'Escuela Sabatica',  icon: '\u{1F3EB}', desc: 'Leccion del dia', route: 'escuela-sabatica' },
+    { id: 'devocion-matutina',name:'Devocion Matutina', icon: '\u{1F305}', desc: 'Matinal diario', route: 'devocion-matutina' },
+    { id: 'fe-de-jesus',     name: 'Fe de Jesus',       icon: '\u271D\uFE0F', desc: '42 lecciones', route: 'fe-de-jesus' },
+    { id: 'las-28-creencias',name: 'Las 28 Creencias',  icon: '\u{1F4DC}', desc: 'Doctrinas ASD', route: 'las-28-creencias' },
+    { id: 'clubes-ja',       name: 'Clubes y JA',       icon: '\u{1F91D}', desc: 'Conquistadores y JA', route: 'clubes-ja' },
+    { id: 'calendario',      name: 'Calendario',        icon: '\u{1F4C5}', desc: 'Eventos y alertas', route: 'calendario' },
+  ],
 };
 
 const state = {
   theme: localStorage.getItem('fe360:theme') || 'light',
-  isOnline: navigator.onLine,
-  currentModule: null,
-  user: null,
-  modules: [
-    { id: 'himnario', name: 'Himnario', icon: '🎵', desc: 'Cantado e Instrumental', route: '/himnario' },
-    { id: 'biblia', name: 'Biblia', icon: '📖', desc: 'Selección de versiones', route: '/biblia' },
-    { id: 'escuela-sabatica', name: 'Escuela Sabática', icon: '🏫', desc: 'Lección del día', route: '/escuela-sabatica' },
-    { id: 'devocion-matutina', name: 'Devoción Matutina', icon: '🌅', desc: 'Matinales niños/jóvenes/adultos/damas', route: '/devocion-matutina' },
-    { id: 'fe-de-jesus', name: 'Fe de Jesús', icon: '✝️', desc: 'Selector de lecciones', route: '/fe-de-jesus' },
-    { id: 'las-28-creencias', name: 'Las 28 Creencias', icon: '📜', desc: 'Búsqueda por palabra/frase/título', route: '/las-28-creencias' },
-    { id: 'clubes-ja', name: 'Clubes y JA', icon: '🤝', desc: 'Contenido mundoja.org', route: '/clubes-ja' },
-    { id: 'calendario', name: 'Calendario', icon: '📅', desc: 'Eventos y alertas', route: '/calendario' },
-  ],
+  current: null,
+  online: navigator.onLine,
+  user: JSON.parse(localStorage.getItem('fe360:user') || 'null'),
+  cache: {},
 };
 
-const els = {
-  sidebar: document.getElementById('app-sidebar'),
-  overlay: document.getElementById('sidebar-overlay'),
-  navList: document.getElementById('nav-list'),
-  main: document.getElementById('app-container'),
-  btnMenu: document.getElementById('btn-menu'),
-  btnTheme: document.getElementById('btn-theme'),
-  btnLogin: document.getElementById('btn-login'),
-  searchInput: document.getElementById('search-input'),
-  offlineBadge: document.getElementById('offline-badge'),
-  pageTitle: document.getElementById('page-title'),
-  pageSubtitle: document.getElementById('page-subtitle'),
-};
+const $ = (id) => document.getElementById(id);
+const main = () => $('app-container');
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-document.addEventListener('DOMContentLoaded', () => {
-  initTheme();
-  initSidebar();
-  initThemeToggle();
-  initSearch();
-  initOnlineStatus();
-  renderNav();
-  renderHome();
-  registerRoutes();
-  if (window.calendarioController) calendarioController.solicitarPermisoNotificaciones();
-});
-
-function initTheme() {
-  document.documentElement.setAttribute('data-theme', state.theme);
-  if (els.btnTheme) els.btnTheme.textContent = state.theme === 'dark' ? '☀️' : '🌙';
-}
-function initThemeToggle() {
-  if (!els.btnTheme) return;
-  els.btnTheme.addEventListener('click', () => {
-    state.theme = state.theme === 'light' ? 'dark' : 'light';
-    localStorage.setItem('fe360:theme', state.theme);
-    initTheme();
-  });
-}
-function initSidebar() {
-  if (!els.btnMenu || !els.sidebar || !els.overlay) return;
-  els.btnMenu.addEventListener('click', () => {
-    els.sidebar.classList.toggle('open');
-    els.overlay.classList.toggle('visible');
-  });
-  els.overlay.addEventListener('click', () => {
-    els.sidebar.classList.remove('open');
-    els.overlay.classList.remove('visible');
-  });
+/* ---------------- Toast ---------------- */
+let toastTimer;
+function toast(msg, type = 'info') {
+  const t = $('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
 }
 
-function renderNav() {
-  if (!els.navList) return;
-  els.navList.innerHTML = state.modules.map(m => `
-    <li class="nav-item"><a href="${m.route}" class="nav-link" data-route="${m.route}">
-      <span class="nav-icon">${m.icon}</span>${m.name}</a></li>
-  `).join('');
-  els.navList.querySelectorAll('.nav-link').forEach(link => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      const route = link.getAttribute('data-route');
-      navigateTo(route);
-      els.sidebar.classList.remove('open');
-      els.overlay.classList.remove('visible');
-      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-      link.classList.add('active');
+/* ---------------- Mini reproductor (audio R2) ---------------- */
+function playAudio(url, title) {
+  const mp = $('mini-player'), au = $('mp-audio');
+  if (!mp || !au) { window.open(url, '_blank'); return; }
+  $('mp-title').textContent = title || 'Audio';
+  au.src = url;
+  mp.hidden = false;
+  au.play().catch(() => toast('Toca play para reproducir', 'info'));
+}
+
+/* ---------------- Cache IndexedDB ---------------- */
+const DB_NAME = 'fe360_db', DB_VER = 3, STORE = 'cache';
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbGet(key) {
+  try {
+    const db = await openDB();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const r = tx.objectStore(STORE).get(key);
+      r.onsuccess = () => resolve(r.result || null);
+      r.onerror = () => resolve(null);
     });
-  });
+  } catch { return null; }
+}
+async function idbSet(key, val) {
+  try {
+    const db = await openDB();
+    await new Promise((resolve) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(val, key);
+      tx.oncomplete = resolve;
+      tx.onerror = resolve;
+    });
+  } catch { /* ignorar */ }
 }
 
-function navigateTo(route) {
-  state.currentModule = route;
-  const mod = state.modules.find(m => m.route === route);
-  if (els.pageTitle) els.pageTitle.textContent = mod ? mod.name : 'Inicio';
-  if (els.pageSubtitle) els.pageSubtitle.textContent = mod ? mod.desc : 'Bienvenido a FE360';
-  renderRoute(route);
+/* ---------------- Cargador de datos reales ---------------- */
+async function loadData(name) {
+  if (state.cache[name]) return state.cache[name];
+  // 1) cache en memoria/IndexedDB
+  const cached = await idbGet('data:' + name);
+  if (cached) { state.cache[name] = cached; return cached; }
+  // 2) red
+  const res = await fetch(`data/${name}.json`, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`No se pudo cargar ${name} (${res.status})`);
+  const data = await res.json();
+  state.cache[name] = data;
+  await idbSet('data:' + name, data); // local-first: se guarda en el dispositivo
+  return data;
 }
 
-function registerRoutes() {
-  window.addEventListener('popstate', () => {
-    const path = window.location.pathname || '/';
-    navigateTo(path);
-  });
+function loaderHTML(msg = 'Cargando contenido...') {
+  return `<div class="loader"><div class="spinner"></div><div>${esc(msg)}</div></div>`;
+}
+function emptyHTML(emoji, msg) {
+  return `<div class="empty"><div class="emoji">${emoji}</div><div>${esc(msg)}</div></div>`;
 }
 
-function renderRoute(route) {
-  if (!els.main) return;
-  const mod = state.modules.find(m => m.route === route);
-  if (!mod) { renderHome(); return; }
-  switch (mod.id) {
-    case 'himnario': renderHimnario(); break;
-    case 'biblia': renderBiblia(); break;
-    case 'escuela-sabatica': renderEscuelaSabatica(); break;
-    case 'devocion-matutina': renderDevocionMatutina(); break;
-    case 'fe-de-jesus': renderFeDeJesus(); break;
-    case 'las-28-creencias': renderLas28Creencias(); break;
-    case 'clubes-ja': renderClubesJa(); break;
-    case 'calendario': renderCalendario(); break;
-    default: renderModuleGeneric(mod);
+/* ---------------- Favoritos (local + sync) ---------------- */
+function getFavs() { return JSON.parse(localStorage.getItem('fe360:favs') || '[]'); }
+function isFav(modulo, id) { return getFavs().some(f => f.modulo === modulo && f.id === id); }
+function toggleFav(modulo, id, titulo) {
+  let favs = getFavs();
+  const i = favs.findIndex(f => f.modulo === modulo && f.id === id);
+  if (i >= 0) { favs.splice(i, 1); toast('Quitado de favoritos', 'info'); }
+  else { favs.push({ modulo, id, titulo, fecha: new Date().toISOString() }); toast('Agregado a favoritos', 'success'); }
+  localStorage.setItem('fe360:favs', JSON.stringify(favs));
+  if (state.user) syncPush();
+  return i < 0;
+}
+
+/* ---------------- Tema ---------------- */
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  const b = $('btn-theme'); if (b) b.textContent = state.theme === 'dark' ? '\u2600\uFE0F' : '\u{1F319}';
+}
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('fe360:theme', state.theme);
+  applyTheme();
+}
+
+/* ---------------- Autenticacion opcional + sync ---------------- */
+async function apiFetch(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (state.user && state.user.token) headers['Authorization'] = 'Bearer ' + state.user.token;
+  const res = await fetch(CONFIG.api + path, { ...opts, headers });
+  return res;
+}
+async function syncPush() {
+  if (!state.user) return;
+  try {
+    await apiFetch('/sync', {
+      method: 'POST',
+      body: JSON.stringify({
+        favoritos: getFavs().map(f => ({ id: f.modulo + ':' + f.id, modulo: f.modulo, item_id: f.id })),
+        progreso: JSON.parse(localStorage.getItem('fe360:progreso') || '[]'),
+        notas: JSON.parse(localStorage.getItem('fe360:notas') || '[]'),
+      }),
+    });
+  } catch { /* offline: se reintenta luego */ }
+}
+function updateUserUI() {
+  const name = $('user-chip')?.querySelector('.user-name');
+  const sub = $('user-chip')?.querySelector('.user-sub');
+  const btn = $('btn-login');
+  if (state.user) {
+    if (name) name.textContent = state.user.nombre || state.user.email;
+    if (sub) sub.textContent = 'Sesion activa';
+    if (btn) btn.textContent = '\u{1F513}';
+  } else {
+    if (name) name.textContent = 'Invitado';
+    if (sub) sub.textContent = 'Login opcional';
+    if (btn) btn.textContent = '\u{1F464}';
+  }
+}
+async function doLogin() {
+  if (state.user) {
+    state.user = null;
+    localStorage.removeItem('fe360:user');
+    updateUserUI();
+    toast('Sesion cerrada', 'info');
+    return;
+  }
+  const email = prompt('Correo electronico:');
+  if (!email) return;
+  const password = prompt('Contrasena:');
+  if (!password) return;
+  try {
+    // Intentar login; si no existe, registrar
+    let res = await fetch(CONFIG.api + '/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    let data = await res.json();
+    if (!res.ok && (data.error || '').toLowerCase().includes('invalid')) {
+      res = await fetch(CONFIG.api + '/auth/register', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password_hash: password, nombre: email.split('@')[0] }),
+      });
+      data = await res.json();
+    }
+    if (res.ok && data.success) {
+      state.user = { id: data.user.id, email: data.user.email, nombre: data.user.nombre, token: data.token };
+      localStorage.setItem('fe360:user', JSON.stringify(state.user));
+      updateUserUI();
+      toast('Bienvenido, ' + (data.user.nombre || email), 'success');
+      syncPush();
+    } else {
+      toast(data.error || 'No se pudo iniciar sesion', 'error');
+    }
+  } catch {
+    toast('Sin conexion: usando modo local', 'error');
   }
 }
 
-function renderHome() {
-  if (!els.main) return;
-  els.main.innerHTML = `
-    <section class="welcome"><div class="empty-state-icon">📖</div>
-      <h2>Bienvenido a ${CONFIG.appName}</h2>
-      <p>Aplicación local-first de recursos cristianos adventistas.</p>
-      <p><strong>Estado:</strong> Todos los módulos desarrollados. Local-first, sin anuncios.</p>
-      <div style="margin-top:1rem;display:flex;align-items:center;gap:0.5rem;justify-content:center;">
-        <span class="status-dot online" style="width:8px;height:8px;"></span><span>Sistema operativo</span>
-      </div></section>
-    <h3 style="margin-top:2rem;">Módulos disponibles</h3>
-    <div class="content-grid">${state.modules.map(m => `
-      <div class="module-card" onclick="navigateTo('${m.route}')">
-        <div class="module-icon">${m.icon}</div><h3>${m.name}</h3><p>${m.desc}</p>
-      </div>`).join('')}</div>
-  `;
-  window.history.pushState({}, '', '/');
+/* ---------------- Router (hash) ---------------- */
+function parseHash() {
+  const h = (location.hash || '#/').replace(/^#/, '');
+  const parts = h.split('/').filter(Boolean);
+  return { route: parts[0] || 'home', params: parts.slice(1).map(decodeURIComponent) };
+}
+function go(path) { location.hash = '#' + path; }
+
+async function render() {
+  const { route, params } = parseHash();
+  state.current = route;
+  highlightNav(route);
+  try {
+    switch (route) {
+      case 'home': return renderHome();
+      case 'himnario': return renderHimnario(params);
+      case 'biblia': return renderBiblia(params);
+      case 'las-28-creencias': return renderCreencias(params);
+      case 'fe-de-jesus': return renderFeDeJesus(params);
+      case 'escuela-sabatica': return renderEscuelaSabatica();
+      case 'devocion-matutina': return renderDevocionMatutina();
+      case 'clubes-ja': return renderClubesJa();
+      case 'calendario': return renderCalendario();
+      default: return renderHome();
+    }
+  } catch (err) {
+    console.error(err);
+    main().innerHTML = `<div class="page-head"><h1>Error</h1></div>${emptyHTML('\u26A0\uFE0F', err.message || 'Error al cargar el modulo')}`;
+  }
+  window.scrollTo({ top: 0 });
 }
 
-function renderModuleGeneric(mod) {
-  if (!els.main) return;
-  els.main.innerHTML = `
-    <section class="module-view"><div class="card"><div class="card-body">
-      <h2>${mod.icon} ${mod.name}</h2><p>${mod.desc}</p>
-      <p style="font-size:0.875rem;color:var(--text-muted);">Módulo disponible.</p></div></div></section>
-  `;
-  window.history.pushState({}, '', mod.route);
-}
-
-function renderHimnario() {
-  if (!els.main) return;
-  els.main.innerHTML = `
-    <section class="himnario-view">
-      <div class="search-bar"><div class="search-container">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="himnario-search" placeholder="Buscar himno por número o título...">
-        <div class="tipo-selector">
-          <button class="btn btn-sm btn-outline tipo-btn active" data-tipo="cantado">Cantado</button>
-          <button class="btn btn-sm btn-outline tipo-btn" data-tipo="instrumental">Instrumental</button>
-        </div>
-      </div></div>
-      <div class="content-list" id="himnario-lista"></div>
-      <div class="himno-detail hidden" id="himno-detalle">
-        <div class="himno-header"><div>
-          <span class="himno-number" id="detalle-numero">001</span>
-          <h1 class="himno-title" id="detalle-titulo">Título</h1>
-          <p class="himno-subtitle" id="detalle-subtitulo">Autor • Año</p>
-        </div><div class="header-actions">
-          <button class="btn btn-sm btn-outline" onclick="app.toggleFavoriteHimno()">★ Favorito</button>
-          <button class="btn btn-sm btn-outline" onclick="app.descargarHimno()">⬇ Descargar</button>
-        </div></div>
-        <div class="himno-lyrics" id="himno-letra"></div>
-        <div class="audio-player"><h3 style="margin-bottom:0.75rem;">🎵 Audio</h3>
-          <audio controls id="himno-audio"></audio>
-          <div class="download-btn"><button class="btn btn-primary btn-sm" onclick="app.abrirAudioR2()">Escuchar en Cloudflare R2</button></div>
-        </div>
-        <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleHimno()">← Volver</button>
-      </div>
-    </section>
-  `;
-  window.history.pushState({}, '', '/himnario');
-}
-
-function renderBiblia() {
-  if (!els.main) return;
-  els.main.innerHTML = `
-    <section class="biblia-view">
-      <div class="search-bar"><div class="search-container">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="biblia-search" placeholder="Buscar palabra, texto, versículo o índice...">
-      </div></div>
-      <div class="content-grid" id="biblia-grid"></div>
-      <div class="himno-detail hidden" id="biblia-detalle">
-        <div class="himno-header"><div>
-          <h1 class="himno-title" id="biblia-titulo">Versículo</h1>
-          <p class="himno-subtitle" id="biblia-referencia">Referencia</p>
-        </div><div class="header-actions">
-          <button class="btn btn-sm btn-outline" onclick="app.subrayarVersiculo()">✏ Subrayar</button>
-          <button class="btn btn-sm btn-outline" onclick="app.guardarFavoritoBiblia()">★ Favorito</button>
-          <button class="btn btn-sm btn-outline" onclick="app.leerVozBiblia()">🔊 Leer en voz alta</button>
-        </div></div>
-        <div class="himno-lyrics" id="biblia-contenido"></div>
-        <div class="audio-player"><h3 style="margin-bottom:0.75rem;">🔊 Audio</h3><audio controls id="biblia-audio"></audio></div>
-        <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleBiblia()">← Volver</button>
-      </div>
-    </section>
-  `;
-  window.history.pushState({}, '', '/biblia');
-}
-
-function renderEscuelaSabatica() {
-  if (!els.main) return;
-  els.main.innerHTML = `
-    <section class="escuela-sabatica-view">
-      <div class="search-bar"><div class="search-container">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="ss-search" placeholder="Buscar lección, tema o versículo...">
-      </div></div>
-      <div class="content-list" id="ss-lista"></div>
-      <div class="himno-detail hidden" id="ss-detalle">
-        <div class="himno-header"><div>
-          <h1 class="himno-title" id="ss-titulo">Lección</h1>
-          <p class="himno-subtitle" id="ss-dia">Día de la semana</p>
-        </div><div class="header-actions">
-          <button class="btn btn-sm btn-outline" onclick="app.verVideoSS()">▶ Video</button>
-          <button class="btn btn-sm btn-outline" onclick="app.verAudioSS()">🔊 Audio</button>
-          <button class="btn btn-sm btn-outline" onclick="app.guardarResenaSS()">📝 Reseña</button>
-        </div></div>
-        <div class="himno-lyrics" id="ss-contenido"></div>
-        <div style="margin-top:1rem;padding:1rem;background:var(--bg);border-radius:0.5rem;border:1px solid var(--border);">
-          <strong>Reseña:</strong> <span id="ss-resena">Audio, Video, Diseño original, Autor</span>
-        </div>
-        <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleSS()">← Volver</button>
-      </div>
-    </section>
-  `;
-  window.history.pushState({}, '', '/escuela-sabatica');
-}
-
-function renderDevocionMatutina() {
-  if (!els.main) return;
-  els.main.innerHTML = `
-    <section class="devocion-matutina-view">
-      <div class="search-bar"><div class="search-container">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="dm-search" placeholder="Buscar matutino...">
-      </div></div>
-      <div class="tipo-selector" style="display:flex;gap:0.5rem;margin-bottom:1rem;justify-content:center;">
-        <button class="btn btn-sm btn-outline tipo-btn active" data-tipo="adultos">Adultos</button>
-        <button class="btn btn-sm btn-outline tipo-btn" data-tipo="jovenes">Jóvenes</button>
-        <button class="btn btn-sm btn-outline tipo-btn" data-tipo="ninos">Niños</button>
-        <button class="btn btn-sm btn-outline tipo-btn" data-tipo="damas">Damas</button>
-      </div>
-      <div class="content-list" id="dm-lista"></div>
-      <div class="himno-detail hidden" id="dm-detalle">
-        <div class="himno-header"><div>
-          <h1 class="himno-title" id="dm-titulo">Matutino</h1>
-          <p class="himno-subtitle" id="dm-fecha">Fecha</p>
-        </div><div class="header-actions">
-          <button class="btn btn-sm btn-outline" onclick="app.leerVozMatutina()">🔊 Leer en voz alta</button>
-          <button class="btn btn-sm btn-outline" onclick="app.escucharAudioMatutina()">🎵 Audio</button>
-        </div></div>
-        <div class="himno-lyrics" id="dm-contenido"></div>
-        <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleDM()">← Volver</button>
-      </div>
-    </section>
-  `;
-  window.history.pushState({}, '', '/devocion-matutina');
-}
-
-function renderFeDeJesus() {
-  if (!els.main) return;
-  els.main.innerHTML = `
-    <section class="fe-de-jesus-view">
-      <div class="search-bar"><div class="search-container">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="fj-search" placeholder="Buscar lección o texto bíblico...">
-      </div></div>
-      <div class="content-list" id="fj-lista"></div>
-      <div class="himno-detail hidden" id="fj-detalle">
-        <div class="himno-header"><div>
-          <h1 class="himno-title" id="fj-titulo">Lección</h1>
-          <p class="himno-subtitle" id="fj-avance">Avance: 0%</p>
-        </div><div class="header-actions">
-          <button class="btn btn-sm btn-outline" onclick="app.guardarResolucionFJ()">📋 Mi Resolución</button>
-          <button class="btn btn-sm btn-outline" onclick="app.marcarCompletadoFJ()">✔ Completado</button>
-        </div></div>
-        <div class="himno-lyrics" id="fj-contenido"></div>
-        <div class="palomar-cuadro" id="fj-palomar-box" style="margin-top:1rem;"><strong>Palomar:</strong> <span id="fj-palomar"></span></div>
-        <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleFJ()">← Volver</button>
-      </div>
-    </section>
-  `;
-  window.history.pushState({}, '', '/fe-de-jesus');
-}
-
-function renderLas28Creencias() {
-  if (!els.main) return;
-  els.main.innerHTML = `
-    <section class="las-28-creencias-view">
-      <div class="search-bar"><div class="search-container">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="lc-search" placeholder="Buscar por palabra, frase o título...">
-      </div></div>
-      <div class="content-grid" id="lc-grid"></div>
-      <div class="himno-detail hidden" id="lc-detalle">
-        <div class="himno-header"><div>
-          <h1 class="himno-title" id="lc-titulo">Creencia</h1>
-          <p class="himno-subtitle" id="lc-numero">Número</p>
-        </div><div class="header-actions">
-          <button class="btn btn-sm btn-outline" onclick="app.guardarFavoritoLC()">★ Favorito</button>
-          <button class="btn btn-sm btn-outline" onclick="app.subrayarLC()">✏ Subrayar</button>
-        </div></div>
-        <div class="himno-lyrics" id="lc-contenido"></div>
-        <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleLC()">← Volver</button>
-      </div>
-    </section>
-  `;
-  window.history.pushState({}, '', '/las-28-creencias');
-}
-
-function renderClubesJa() {
-  if (!els.main) return;
-  els.main.innerHTML = `
-    <section class="clubes-ja-view">
-      <div class="search-bar"><div class="search-container">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="cj-search" placeholder="Buscar en mundoja.org...">
-      </div></div>
-      <div class="content-list" id="cj-lista"></div>
-      <div class="himno-detail hidden" id="cj-detalle">
-        <div class="himno-header"><div>
-          <h1 class="himno-title" id="cj-titulo">Sección</h1>
-          <p class="himno-subtitle" id="cj-fuente">Fuente: mundoja.org</p>
-        </div></div>
-        <div class="himno-lyrics" id="cj-contenido"></div>
-        <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleCJ()">← Volver</button>
-      </div>
-    </section>
-  `;
-  window.history.pushState({}, '', '/clubes-ja');
-}
-
-function renderCalendario() {
-  if (!els.main) return;
-  els.main.innerHTML = `
-    <section class="calendario-view">
-      <div class="search-bar"><div class="search-container">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="cal-search" placeholder="Buscar eventos...">
-      </div></div>
-      <div style="display:flex;gap:0.5rem;margin-bottom:1rem;justify-content:flex-end;">
-        <button class="btn btn-primary btn-sm" onclick="app.abrirFormularioEvento()">+ Nuevo Evento</button>
-        <button class="btn btn-outline btn-sm" onclick="app.solicitarNotificaciones()">🔔 Activar Alertas</button>
-      </div>
-      <div class="content-list" id="cal-lista"></div>
-      <div class="himno-detail hidden" id="cal-detalle">
-        <div class="himno-header"><div>
-          <h1 class="himno-title" id="cal-titulo">Evento</h1>
-          <p class="himno-subtitle" id="cal-fecha">Fecha</p>
-        </div></div>
-        <div class="himno-lyrics" id="cal-contenido"></div>
-        <button class="btn btn-outline btn-sm" onclick="app.cerrarDetalleCal()">← Volver</button>
-      </div>
-      <div class="hidden" id="cal-formulario">
-        <div class="card"><div class="card-header"><h3>Nuevo Evento</h3>
-          <button class="btn btn-sm btn-outline" onclick="app.cerrarFormularioEvento()">×</button></div>
-        <div class="card-body">
-          <div class="form-group"><label>Título</label><input type="text" id="cal-evento-titulo" placeholder="Título del evento"></div>
-          <div class="form-group"><label>Fecha y hora</label><input type="datetime-local" id="cal-evento-fecha"></div>
-          <div class="form-group"><label>Descripción</label><textarea id="cal-evento-desc" rows="3"></textarea></div>
-          <div class="form-group"><label style="display:flex;align-items:center;gap:0.5rem;font-weight:normal;">
-            <input type="checkbox" id="cal-evento-alerta"> Activar alerta</label></div>
-          <div class="form-group" style="display:flex;gap:0.5rem;">
-            <button class="btn btn-primary" onclick="app.guardarEvento()">Guardar</button>
-            <button class="btn btn-outline" onclick="app.cerrarFormularioEvento()">Cancelar</button>
-          </div>
-        </div></div></div>
-      </div>
-    </section>
-  `;
-  window.history.pushState({}, '', '/calendario');
-}
-
-function initSearch() {
-  if (!els.searchInput) return;
-  els.searchInput.addEventListener('input', (e) => {
-    const term = e.target.value.toLowerCase();
-    console.log('Buscando:', term);
+function highlightNav(route) {
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.route === route);
   });
 }
 
-function initOnlineStatus() {
-  window.addEventListener('online', () => { state.isOnline = true; updateOfflineBadge(); });
-  window.addEventListener('offline', () => { state.isOnline = false; updateOfflineBadge(); });
-  updateOfflineBadge();
-}
-function updateOfflineBadge() {
-  if (!els.offlineBadge) return;
-  if (!state.isOnline) els.offlineBadge.classList.add('visible');
-  else els.offlineBadge.classList.remove('visible');
+/* ---------------- Nav ---------------- */
+function renderNav() {
+  const nav = $('nav-list');
+  nav.innerHTML =
+    `<a class="nav-link" data-route="home" href="#/"><span class="nav-icon">\u{1F3E0}</span>Inicio</a>` +
+    CONFIG.modules.map(m =>
+      `<a class="nav-link" data-route="${m.route}" href="#/${m.route}"><span class="nav-icon">${m.icon}</span>${esc(m.name)}</a>`
+    ).join('');
 }
 
-// Acciones globales expuestas
-window.app = {
-  toggleFavoriteHimno: () => {
-    const btn = document.querySelector('button[onclick="app.toggleFavoriteHimno()"]');
-    if (btn) {
-      btn.textContent = btn.textContent.includes('★') ? '✔ Favorito' : '★ Favorito';
-      btn.classList.toggle('btn-outline');
-      btn.classList.toggle('btn-success');
-    }
-  },
-  descargarHimno: () => {
-    const url = `${CONFIG.r2PublicUrl}/${CONFIG.r2Bucket}/audios/himnario/cantado/001.mp3`;
-    window.open(url, '_blank');
-  },
-  abrirAudioR2: () => {
-    const url = `${CONFIG.r2PublicUrl}/${CONFIG.r2Bucket}/`;
-    window.open(url, '_blank');
-  },
-  cerrarDetalleHimno: () => {
-    document.getElementById('himno-detalle').classList.add('hidden');
-  },
-  subrayarVersiculo: () => alert('Texto subrayado (guardado localmente)'),
-  guardarFavoritoBiblia: () => alert('Versículo guardado en favoritos'),
-  leerVozBiblia: () => {
-    if ('speechSynthesis' in window) {
-      const texto = document.getElementById('biblia-contenido').innerText;
-      const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-ES';
-      window.speechSynthesis.speak(u);
-    }
-  },
-  cerrarDetalleBiblia: () => document.getElementById('biblia-detalle').classList.add('hidden'),
-  verVideoSS: () => alert('Video desde fuente oficial (sin anuncios)'),
-  verAudioSS: () => alert('Audio desde fuente oficial (sin anuncios)'),
-  guardarResenaSS: () => alert('Reseña guardada'),
-  cerrarDetalleSS: () => document.getElementById('ss-detalle').classList.add('hidden'),
-  leerVozMatutina: () => {
-    if ('speechSynthesis' in window) {
-      const texto = document.getElementById('dm-contenido').innerText;
-      const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-ES';
-      window.speechSynthesis.speak(u);
-    }
-  },
-  escucharAudioMatutina: () => alert('Audio del matutino desde fuente oficial'),
-  cerrarDetalleDM: () => document.getElementById('dm-detalle').classList.add('hidden'),
-  guardarResolucionFJ: () => alert('Resolución guardada'),
-  marcarCompletadoFJ: () => {
-    const el = document.getElementById('fj-avance');
-    if (el) el.textContent = 'Avance: 100%';
-  },
-  cerrarDetalleFJ: () => document.getElementById('fj-detalle').classList.add('hidden'),
-  guardarFavoritoLC: () => alert('Creencia guardada en favoritos'),
-  subrayarLC: () => alert('Texto subrayado (guardado localmente)'),
-  cerrarDetalleLC: () => document.getElementById('lc-detalle').classList.add('hidden'),
-  abrirFormularioEvento: () => {
-    document.getElementById('cal-formulario').classList.remove('hidden');
-  },
-  cerrarFormularioEvento: () => {
-    document.getElementById('cal-formulario').classList.add('hidden');
-  },
-  solicitarNotificaciones: () => {
-    if ('Notification' in window) Notification.requestPermission();
-    alert('Notificaciones activadas (se mostrarán alertas de eventos)');
-  },
-  guardarEvento: () => {
-    const t = document.getElementById('cal-evento-titulo').value;
-    const f = document.getElementById('cal-evento-fecha').value;
-    const d = document.getElementById('cal-evento-desc').value;
-    const a = document.getElementById('cal-evento-alerta').checked;
-    if (!t || !f) { alert('Título y fecha requeridos'); return; }
-    const lista = document.getElementById('cal-lista');
-    const item = document.createElement('div');
-    item.className = 'list-item' + (a ? ' evento-card alerta' : '');
-    item.innerHTML = `<div class="list-item-content"><h4>${t}</h4><p>${new Date(f).toLocaleString()}</p></div>
-      <span class="list-item-badge">${a ? 'ALERTA' : 'SIN ALERTA'}</span>`;
-    lista.prepend(item);
-    app.cerrarFormularioEvento();
-    document.getElementById('cal-evento-titulo').value = '';
-    document.getElementById('cal-evento-fecha').value = '';
-    document.getElementById('cal-evento-desc').value = '';
-    document.getElementById('cal-evento-alerta').checked = false;
-    alert('Evento guardado localmente');
-  },
-  cerrarDetalleCal: () => document.getElementById('cal-detalle').classList.add('hidden'),
-};
+
+/* ================= INICIO ================= */
+function renderHome() {
+  main().innerHTML = `
+    <section class="hero">
+      <h1>FE360 - Recursos Cristianos</h1>
+      <p>App local-first, sin anuncios. Contenido real alojado en tu dispositivo y servido desde Cloudflare.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>613</b><span>Himnos</span></div>
+        <div class="hero-stat"><b>2</b><span>Versiones de Biblia</span></div>
+        <div class="hero-stat"><b>28</b><span>Creencias</span></div>
+        <div class="hero-stat"><b>42</b><span>Lecciones Fe de Jesus</span></div>
+      </div>
+    </section>
+    <div class="grid">
+      ${CONFIG.modules.map(m => `
+        <div class="module-card" data-go="/${m.route}">
+          <div class="mc-icon">${m.icon}</div>
+          <h3>${esc(m.name)}</h3>
+          <p>${esc(m.desc)}</p>
+        </div>`).join('')}
+    </div>`;
+}
+
+/* ================= HIMNARIO ================= */
+async function renderHimnario(params) {
+  main().innerHTML = loaderHTML('Cargando himnario (613 himnos)...');
+  const data = await loadData('himnario');
+  const himnos = data.himnos;
+  if (params[0]) return renderHimnoDetalle(himnos, parseInt(params[0], 10));
+
+  main().innerHTML = `
+    <div class="page-head"><h1>${'\u{1F3B5}'} Himnario</h1>
+      <p>${data.total} himnos con letra y audio</p>
+      <div class="credits">Fuente original de los himnos respetada. Audio servido desde Cloudflare R2.</div>
+    </div>
+    <div class="toolbar">
+      <div class="search-inline"><input id="him-search" type="text" placeholder="Buscar por numero o titulo..."></div>
+      <div class="chips" id="him-chips">
+        <button class="chip active" data-filtro="todos">Todos</button>
+        <button class="chip" data-filtro="cantado">Cantado</button>
+        <button class="chip" data-filtro="instrumental">Instrumental</button>
+      </div>
+    </div>
+    <div class="list" id="him-list"></div>`;
+
+  let filtro = 'todos', q = '';
+  const draw = () => {
+    const list = $('him-list');
+    let items = himnos;
+    if (q) items = items.filter(h => String(h.numero).includes(q) || h.titulo.toLowerCase().includes(q.toLowerCase()));
+    list.innerHTML = items.slice(0, 300).map(h => `
+      <div class="list-item" data-go="/himnario/${h.numero}">
+        <div class="li-num">${String(h.numero).padStart(3, '0')}</div>
+        <div class="li-body">
+          <div class="li-title">${esc(h.titulo)}</div>
+          <div class="li-sub">${esc(h.referencia || 'Himno')}${h.acapella ? ' - acapella' : ''}</div>
+        </div>
+        <span class="li-badge">${isFav('himnario', h.numero) ? '\u2605' : '\u266A'}</span>
+      </div>`).join('') || emptyHTML('\u{1F50D}', 'Sin resultados');
+    if (items.length > 300) list.innerHTML += `<div class="empty" style="padding:20px">Mostrando 300 de ${items.length}. Usa la busqueda para refinar.</div>`;
+  };
+  draw();
+  $('him-search').addEventListener('input', e => { q = e.target.value.trim(); draw(); });
+  $('him-chips').addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    filtro = c.dataset.filtro;
+    document.querySelectorAll('#him-chips .chip').forEach(x => x.classList.toggle('active', x === c));
+    draw();
+  });
+}
+
+function renderHimnoDetalle(himnos, numero) {
+  const h = himnos.find(x => x.numero === numero);
+  if (!h) { main().innerHTML = emptyHTML('\u26A0\uFE0F', 'Himno no encontrado'); return; }
+  const fav = isFav('himnario', h.numero);
+  const letra = h.versos.map(v => `
+    <div class="verse-block">
+      <div class="verse-num">Estrofa ${v.numero}</div>
+      <div class="verse-text">${v.estrofas.map(esc).join('<br>')}</div>
+    </div>`).join('');
+  main().innerHTML = `
+    <button class="btn btn-outline btn-sm detail-back" data-go="/himnario">\u2190 Volver al himnario</button>
+    <div class="detail">
+      <div class="detail-head">
+        <h1>${String(h.numero).padStart(3, '0')}. ${esc(h.titulo)}</h1>
+        <div class="detail-sub">${esc(h.referencia || '')} ${h.acapella ? '\u00B7 Acapella' : ''}</div>
+        <div class="detail-actions">
+          <button class="btn btn-sm btn-fav ${fav ? 'active' : ''}" id="btn-fav-himno">\u2605 Favorito</button>
+          <button class="btn btn-sm btn-outline" id="btn-cantado">\u{1F3B5} Cantado</button>
+          <button class="btn btn-sm btn-outline" id="btn-instr">\u{1F3B9} Instrumental</button>
+        </div>
+      </div>
+      <div class="reading">${letra || '<p>Himno instrumental (sin letra).</p>'}</div>
+    </div>`;
+  $('btn-fav-himno').addEventListener('click', e => {
+    const on = toggleFav('himnario', h.numero, h.titulo);
+    e.currentTarget.classList.toggle('active', on);
+  });
+  $('btn-cantado').addEventListener('click', () =>
+    playAudio(`${CONFIG.r2}/${h.audioR2Cantado}`, `Cantado ${String(h.numero).padStart(3,'0')} - ${h.titulo}`));
+  $('btn-instr').addEventListener('click', () =>
+    playAudio(`${CONFIG.r2}/${h.audioR2Instrumental}`, `Instrumental ${String(h.numero).padStart(3,'0')} - ${h.titulo}`));
+}
+
+
+/* ================= BIBLIA ================= */
+const BIBLIA_VERSIONES = [
+  { id: 'rv1960', nombre: 'Reina Valera 1960' },
+  { id: 'lbla', nombre: 'La Biblia de las Americas' },
+];
+async function renderBiblia(params) {
+  const ver = params[0] || 'rv1960';
+  if (!BIBLIA_VERSIONES.some(v => v.id === ver)) return renderBiblia([]), void 0;
+  main().innerHTML = loaderHTML('Cargando Biblia...');
+  const data = await loadData('biblia-' + ver);
+  const libros = data.libros;
+
+  if (params[1]) {
+    const lnum = parseInt(params[1], 10);
+    const libro = libros.find(l => l.numero === lnum);
+    if (!libro) { main().innerHTML = emptyHTML('\u26A0\uFE0F', 'Libro no encontrado'); return; }
+    return renderCapitulo(ver, libro, parseInt(params[2] || '1', 10), data.version);
+  }
+
+  main().innerHTML = `
+    <div class="page-head"><h1>${'\u{1F4D6}'} Biblia</h1>
+      <p>${data.totalLibros} libros - ${esc(data.version)}</p>
+      <div class="credits">Texto sagrado - version ${esc(data.version)}</div>
+    </div>
+    <div class="chips" id="bib-vers" style="margin-bottom:16px;">
+      ${BIBLIA_VERSIONES.map(v => `<button class="chip ${v.id === ver ? 'active' : ''}" data-ver="${v.id}">${esc(v.nombre)}</button>`).join('')}
+    </div>
+    <div class="grid">
+      ${libros.map(l => `<div class="module-card" data-go="/biblia/${ver}/${l.numero}">
+        <h3>${esc(l.nombre)}</h3>
+        <p>${Object.keys(l.capitulos).length} capitulos</p>
+      </div>`).join('')}
+    </div>`;
+  $('bib-vers').addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (c) go(`/biblia/${c.dataset.ver}`);
+  });
+}
+
+function renderCapitulo(ver, libro, cap, version) {
+  const caps = Object.keys(libro.capitulos).map(Number).sort((a, b) => a - b);
+  if (!libro.capitulos[cap]) cap = caps[0];
+  const versos = libro.capitulos[cap] || [];
+  main().innerHTML = `
+    <button class="btn btn-outline btn-sm detail-back" data-go="/biblia/${ver}">\u2190 Libros</button>
+    <div class="detail">
+      <div class="detail-head">
+        <h1>${esc(libro.nombre)} ${cap}</h1>
+        <div class="detail-sub">${esc(version)}</div>
+      </div>
+      <div class="chips" id="bib-caps" style="margin-bottom:14px;">
+        ${caps.map(c => `<button class="chip ${c === cap ? 'active' : ''}" data-cap="${c}">${c}</button>`).join('')}
+      </div>
+      <div class="reading">
+        ${versos.map(v => `<span class="bible-verse"><span class="vnum">${v.v}</span>${esc(v.t)} </span>`).join('')}
+      </div>
+      <div class="audio-row" style="margin-top:14px;">
+        <button class="btn btn-sm btn-outline" id="bib-voz">\u{1F50A} Leer en voz alta</button>
+        <button class="btn btn-sm btn-outline" id="bib-prev">\u2190 Anterior</button>
+        <button class="btn btn-sm btn-outline" id="bib-next">Siguiente \u2192</button>
+      </div>
+    </div>`;
+  $('bib-caps').addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (c) go(`/biblia/${ver}/${libro.numero}/${c.dataset.cap}`);
+  });
+  $('bib-voz').addEventListener('click', () => speak(versos.map(v => v.t).join(' ')));
+  $('bib-prev').addEventListener('click', () => {
+    const i = caps.indexOf(cap); if (i > 0) go(`/biblia/${ver}/${libro.numero}/${caps[i - 1]}`);
+  });
+  $('bib-next').addEventListener('click', () => {
+    const i = caps.indexOf(cap); if (i < caps.length - 1) go(`/biblia/${ver}/${libro.numero}/${caps[i + 1]}`);
+  });
+}
+
+/* ================= 28 CREENCIAS ================= */
+async function renderCreencias(params) {
+  main().innerHTML = loaderHTML('Cargando las 28 creencias...');
+  const data = await loadData('creencias');
+  const cr = data.creencias;
+  if (params[0]) {
+    const c = cr.find(x => x.numero === parseInt(params[0], 10));
+    if (!c) { main().innerHTML = emptyHTML('\u26A0\uFE0F', 'Creencia no encontrada'); return; }
+    const fav = isFav('creencias', c.numero);
+    main().innerHTML = `
+      <button class="btn btn-outline btn-sm detail-back" data-go="/las-28-creencias">\u2190 Las 28 Creencias</button>
+      <div class="detail">
+        <div class="detail-head">
+          <h1>${c.numero}. ${esc(c.titulo)}</h1>
+          <div class="detail-sub">${esc(c.categoria)}</div>
+          <div class="detail-actions">
+            <button class="btn btn-sm btn-fav ${fav ? 'active' : ''}" id="btn-fav-cr">\u2605 Favorito</button>
+          </div>
+        </div>
+        <div class="reading">
+          <p><strong>Declaracion:</strong> ${esc(c.declaracion)}</p>
+          ${c.contenido ? `<p>${esc(c.contenido)}</p>` : ''}
+          ${c.citas?.length ? `<p><strong>Citas biblicas:</strong> ${esc(c.citas.join('; '))}</p>` : ''}
+        </div>
+      </div>`;
+    $('btn-fav-cr').addEventListener('click', e => {
+      const on = toggleFav('creencias', c.numero, c.titulo);
+      e.currentTarget.classList.toggle('active', on);
+    });
+    return;
+  }
+  main().innerHTML = `
+    <div class="page-head"><h1>${'\u{1F4DC}'} Las 28 Creencias</h1>
+      <p>${data.total} doctrinas fundamentales</p>
+      <div class="credits">${esc(data.titulo)}</div>
+    </div>
+    <div class="search-inline" style="margin-bottom:14px;"><input id="cr-search" type="text" placeholder="Buscar por titulo o palabra..."></div>
+    <div class="list" id="cr-list"></div>`;
+  const draw = (q = '') => {
+    const items = cr.filter(c => !q || c.titulo.toLowerCase().includes(q.toLowerCase()) || c.declaracion.toLowerCase().includes(q.toLowerCase()));
+    $('cr-list').innerHTML = items.map(c => `
+      <div class="list-item" data-go="/las-28-creencias/${c.numero}">
+        <div class="li-num">${c.numero}</div>
+        <div class="li-body"><div class="li-title">${esc(c.titulo)}</div><div class="li-sub">${esc(c.categoria)}</div></div>
+      </div>`).join('') || emptyHTML('\u{1F50D}', 'Sin resultados');
+  };
+  draw();
+  $('cr-search').addEventListener('input', e => draw(e.target.value.trim()));
+}
+
+
+/* ================= FE DE JESUS ================= */
+async function renderFeDeJesus(params) {
+  main().innerHTML = loaderHTML('Cargando La Fe de Jesus...');
+  const data = await loadData('fe-de-jesus');
+  const lec = data.lecciones;
+  if (params[0]) {
+    const l = lec.find(x => x.numero === parseInt(params[0], 10));
+    if (!l) { main().innerHTML = emptyHTML('\u26A0\uFE0F', 'Leccion no encontrada'); return; }
+    const fav = isFav('fe-de-jesus', l.numero);
+    main().innerHTML = `
+      <button class="btn btn-outline btn-sm detail-back" data-go="/fe-de-jesus">\u2190 Lecciones</button>
+      <div class="detail">
+        <div class="detail-head">
+          <h1>Leccion ${l.numero}: ${esc(l.titulo)}</h1>
+          <div class="detail-sub">${l.preguntas.length} preguntas</div>
+          <div class="detail-actions">
+            <button class="btn btn-sm btn-fav ${fav ? 'active' : ''}" id="btn-fav-fj">\u2605 Favorito</button>
+            ${l.origen ? `<a class="btn btn-sm btn-outline" href="${esc(l.origen)}" target="_blank" rel="noopener">Fuente original \u2197</a>` : ''}
+          </div>
+        </div>
+        ${l.preguntas.map((p) => `
+          <div class="acc-item">
+            <div class="acc-head"><span class="acc-arrow">\u25B6</span>
+              <div><strong>${p.numero}.</strong> ${esc(p.pregunta)}
+                ${p.cita ? `<div class="li-sub">${esc(p.cita)}</div>` : ''}</div></div>
+            <div class="acc-body"><p>${esc(p.respuesta)}</p></div>
+          </div>`).join('') || '<p>Sin preguntas registradas.</p>'}
+      </div>`;
+    $('btn-fav-fj').addEventListener('click', e => {
+      const on = toggleFav('fe-de-jesus', l.numero, l.titulo);
+      e.currentTarget.classList.toggle('active', on);
+    });
+    return;
+  }
+  main().innerHTML = `
+    <div class="page-head"><h1>${'\u271D\uFE0F'} La Fe de Jesus</h1>
+      <p>${data.total} lecciones - ${esc(data.autor || '')}</p>
+      <div class="credits">Licencia ${esc(data.licencia || 'respetada')} - fuente original lafedejesus</div>
+    </div>
+    <div class="list">
+      ${lec.map(l => `
+        <div class="list-item" data-go="/fe-de-jesus/${l.numero}">
+          <div class="li-num">${l.numero}</div>
+          <div class="li-body"><div class="li-title">${esc(l.titulo)}</div><div class="li-sub">${l.preguntas.length} preguntas</div></div>
+          <span class="li-badge">${isFav('fe-de-jesus', l.numero) ? '\u2605' : '\u2192'}</span>
+        </div>`).join('')}
+    </div>`;
+}
+
+/* ================= MODULOS CON ENLACES A FUENTE OFICIAL ================= */
+function infoModule({ icon, title, desc, fuente, url, nota }) {
+  main().innerHTML = `
+    <div class="page-head"><h1>${icon} ${esc(title)}</h1><p>${esc(desc)}</p></div>
+    <div class="form-card">
+      <p>${esc(nota)}</p>
+      <div class="detail-actions" style="margin-top:14px;">
+        <a class="btn btn-primary" href="${esc(url)}" target="_blank" rel="noopener">Abrir ${esc(fuente)} \u2197</a>
+      </div>
+      <p class="credits" style="margin-top:12px;">Fuente oficial: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(fuente)}</a></p>
+    </div>`;
+}
+function renderEscuelaSabatica() {
+  infoModule({
+    icon: '\u{1F3EB}', title: 'Escuela Sabatica', desc: 'Leccion del dia',
+    fuente: 'Adventistas.org', url: 'https://www.adventistas.org/es/escuela-sabatica/',
+    nota: 'La leccion de Escuela Sabatica se publica por trimestre. Abre la fuente oficial para leer la leccion vigente. Los audios y videos se sirven desde las fuentes autorizadas para evitar almacenar lecturas completas en el servidor.',
+  });
+}
+function renderDevocionMatutina() {
+  infoModule({
+    icon: '\u{1F305}', title: 'Devocion Matutina', desc: 'Matinal diario',
+    fuente: 'Devocionales ASD', url: 'https://www.adventistas.org/es/devocional/',
+    nota: 'El matutino diario (adultos, jovenes, ninos y damas) se obtiene desde la fuente oficial. La app no almacena lecturas completas en el servidor; solo se sirve al dispositivo del usuario.',
+  });
+}
+function renderClubesJa() {
+  infoModule({
+    icon: '\u{1F91D}', title: 'Clubes y JA', desc: 'Conquistadores y Jovenes Adventistas',
+    fuente: 'mundoja.org', url: 'https://mundoja.org/',
+    nota: 'Contenido de Clubes de Conquistadores y Jovenes Adventistas desde su fuente oficial mundoja.org, sin anuncios.',
+  });
+}
+
+
+/* ================= CALENDARIO ================= */
+function getEventos() { return JSON.parse(localStorage.getItem('fe360:eventos') || '[]'); }
+function setEventos(list) { localStorage.setItem('fe360:eventos', JSON.stringify(list)); }
+function renderCalendario() {
+  const eventos = getEventos().sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+  main().innerHTML = `
+    <div class="page-head"><h1>${'\u{1F4C5}'} Calendario</h1><p>Eventos guardados en tu dispositivo</p></div>
+    <div class="form-card">
+      <h3 style="margin-bottom:12px;">Nuevo evento</h3>
+      <div class="form-row"><label>Titulo</label><input id="ev-title" type="text" placeholder="Titulo del evento"></div>
+      <div class="form-row"><label>Fecha y hora</label><input id="ev-fecha" type="datetime-local"></div>
+      <div class="form-row"><label>Descripcion</label><textarea id="ev-desc" rows="2"></textarea></div>
+      <div class="form-row"><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="ev-alerta" style="width:auto;"> Activar alerta</label></div>
+      <button class="btn btn-primary" id="ev-save">Guardar evento</button>
+    </div>
+    <div class="list" id="ev-list">
+      ${eventos.length ? eventos.map(e => `
+        <div class="list-item event-card ${e.alerta ? 'alerta' : ''}">
+          <div class="li-num">${new Date(e.fecha).getDate()}</div>
+          <div class="li-body"><div class="li-title">${esc(e.titulo)}</div>
+            <div class="li-sub">${new Date(e.fecha).toLocaleString('es')}${e.desc ? ' - ' + esc(e.desc) : ''}</div></div>
+          <button class="btn btn-sm btn-outline ev-del" data-id="${e.id}">Eliminar</button>
+        </div>`).join('') : emptyHTML('\u{1F4C5}', 'Sin eventos todavia')}
+    </div>`;
+  $('ev-save').addEventListener('click', () => {
+    const titulo = $('ev-title').value.trim(), fecha = $('ev-fecha').value;
+    if (!titulo || !fecha) { toast('Titulo y fecha requeridos', 'error'); return; }
+    const ev = { id: crypto.randomUUID(), titulo, fecha, desc: $('ev-desc').value.trim(), alerta: $('ev-alerta').checked };
+    const list = getEventos(); list.push(ev); setEventos(list);
+    if (ev.alerta && 'Notification' in window && Notification.permission !== 'granted') Notification.requestPermission();
+    toast('Evento guardado', 'success');
+    renderCalendario();
+  });
+  document.querySelectorAll('.ev-del').forEach(b => b.addEventListener('click', () => {
+    setEventos(getEventos().filter(e => e.id !== b.dataset.id));
+    renderCalendario();
+    toast('Evento eliminado', 'info');
+  }));
+}
+
+/* ================= Voz ================= */
+function speak(text) {
+  if (!('speechSynthesis' in window)) { toast('Voz no disponible', 'error'); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'es-ES';
+  window.speechSynthesis.speak(u);
+  toast('Leyendo en voz alta...', 'info');
+}
+
+
+/* ================= Busqueda global ================= */
+async function globalSearch(q) {
+  const box = $('search-results');
+  q = q.trim().toLowerCase();
+  if (q.length < 2) { box.classList.remove('show'); return; }
+  const results = [];
+  try {
+    const him = await loadData('himnario');
+    him.himnos.filter(h => h.titulo.toLowerCase().includes(q) || String(h.numero) === q)
+      .slice(0, 5).forEach(h => results.push({ tag: 'Himnario', title: `${h.numero}. ${h.titulo}`, go: `/himnario/${h.numero}` }));
+  } catch {}
+  try {
+    const cr = await loadData('creencias');
+    cr.creencias.filter(c => c.titulo.toLowerCase().includes(q) || c.declaracion.toLowerCase().includes(q))
+      .slice(0, 5).forEach(c => results.push({ tag: 'Creencia', title: `${c.numero}. ${c.titulo}`, go: `/las-28-creencias/${c.numero}` }));
+  } catch {}
+  try {
+    const fj = await loadData('fe-de-jesus');
+    fj.lecciones.filter(l => l.titulo.toLowerCase().includes(q))
+      .slice(0, 5).forEach(l => results.push({ tag: 'Fe de Jesus', title: `Leccion ${l.numero}: ${l.titulo}`, go: `/fe-de-jesus/${l.numero}` }));
+  } catch {}
+  box.innerHTML = results.length
+    ? results.map(r => `<div class="search-result-item" data-go="${r.go}"><div class="sr-tag">${esc(r.tag)}</div><div class="sr-title">${esc(r.title)}</div></div>`).join('')
+    : `<div class="search-result-item"><div class="sr-desc">Sin resultados para "${esc(q)}"</div></div>`;
+  box.classList.add('show');
+}
+
+/* ================= Delegacion de clics / rutas / init ================= */
+document.addEventListener('click', (e) => {
+  const nav = e.target.closest('[data-go]');
+  if (nav) { go(nav.dataset.go); return; }
+  const acc = e.target.closest('.acc-head');
+  if (acc) { acc.parentElement.classList.toggle('open'); return; }
+});
+window.addEventListener('hashchange', render);
+
+function init() {
+  applyTheme();
+  renderNav();
+  updateUserUI();
+  render();
+
+  $('btn-menu')?.addEventListener('click', () => { $('app-sidebar').classList.add('open'); $('sidebar-overlay').classList.add('visible'); });
+  $('sidebar-overlay')?.addEventListener('click', () => { $('app-sidebar').classList.remove('open'); $('sidebar-overlay').classList.remove('visible'); });
+  $('btn-theme')?.addEventListener('click', toggleTheme);
+  $('btn-login')?.addEventListener('click', doLogin);
+  $('btn-login-side')?.addEventListener('click', doLogin);
+  $('mp-close')?.addEventListener('click', () => { $('mp-audio').pause(); $('mini-player').hidden = true; });
+
+  const search = $('global-search');
+  if (search) {
+    let t;
+    search.addEventListener('input', (e) => { clearTimeout(t); const v = e.target.value; t = setTimeout(() => globalSearch(v), 250); });
+    search.addEventListener('blur', () => setTimeout(() => $('search-results').classList.remove('show'), 200));
+    search.addEventListener('focus', (e) => { if (e.target.value.length >= 2) globalSearch(e.target.value); });
+  }
+
+  window.addEventListener('online', () => { state.online = true; syncPush(); toast('Conexion restaurada', 'success'); });
+  window.addEventListener('offline', () => { state.online = false; toast('Sin conexion - modo offline', 'info'); });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+

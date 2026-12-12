@@ -92,13 +92,22 @@ export async function onRequest(context) {
   }
 
   if (path.startsWith('/api/v1/contenido/') && method === 'GET') {
+    // Sirve contenido REAL redirigiendo a los archivos estaticos de /data
     const parts = path.split('/');
     const modulo = parts[4];
-    const clave = parts[5];
-    if (!modulo || !clave) {
-      return json({ error: 'Modulo y clave requeridos' }, 400, origin);
+    const MAP = {
+      'himnario': 'himnario',
+      'creencias': 'creencias',
+      'las-28-creencias': 'creencias',
+      'fe-de-jesus': 'fe-de-jesus',
+      'biblia': 'biblia-rv1960',
+      'biblia-lbla': 'biblia-lbla',
+    };
+    const file = MAP[modulo];
+    if (!file) {
+      return json({ error: 'Modulo sin dataset estatico disponible', modulo }, 404, origin);
     }
-    return json({ modulo, clave, fuente: 'local-indexeddb', mensaje: 'Contenido cargado localmente' }, 200, origin);
+    return Response.redirect(new URL(`/data/${file}.json`, url).toString(), 302);
   }
 
   if (path.startsWith('/api/v1/buscar/') && method === 'GET') {

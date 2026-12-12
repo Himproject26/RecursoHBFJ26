@@ -1,22 +1,14 @@
 {
-  "name": "FE360",
+  "name": "FE360 - Recursos Cristianos",
   "short_name": "FE360",
-  "description": "Aplicación local-first de recursos cristianos adventistas",
-  "start_url": "/",
+  "description": "App local-first de recursos cristianos adventistas con datos reales",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#0b1120",
   "theme_color": "#2563eb",
   "orientation": "portrait",
   "icons": [
-    {
-      "src": "assets/icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "assets/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "assets/icons/icon-512.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
