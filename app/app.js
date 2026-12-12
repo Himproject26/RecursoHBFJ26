@@ -94,15 +94,15 @@ async function idbSet(key, val) {
   } catch { /* ignorar */ }
 }
 
-/* ---------------- Cargador de datos reales ---------------- */
+/* ---------------- Cargador de datos reales via API global ---------------- */
 async function loadData(name) {
   if (state.cache[name]) return state.cache[name];
   // 1) cache en memoria/IndexedDB
   const cached = await idbGet('data:' + name);
   if (cached) { state.cache[name] = cached; return cached; }
-  // 2) red
-  const res = await fetch(`data/${name}.json`, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`No se pudo cargar ${name} (${res.status})`);
+  // 2) red a traves de la API global (capa intermedia)
+  const res = await fetch(`/api/v1/contenido/${name}`, { cache: 'no-cache', redirect: 'follow' });
+  if (!res.ok) throw new Error(`No se pudo cargar ${name} desde la API (${res.status})`);
   const data = await res.json();
   state.cache[name] = data;
   await idbSet('data:' + name, data); // local-first: se guarda en el dispositivo
@@ -627,31 +627,23 @@ function speak(text) {
 }
 
 
-/* ================= Busqueda global ================= */
+/* ================= Busqueda global via API ================= */
 async function globalSearch(q) {
   const box = $('search-results');
   q = q.trim().toLowerCase();
   if (q.length < 2) { box.classList.remove('show'); return; }
-  const results = [];
   try {
-    const him = await loadData('himnario');
-    him.himnos.filter(h => h.titulo.toLowerCase().includes(q) || String(h.numero) === q)
-      .slice(0, 5).forEach(h => results.push({ tag: 'Himnario', title: `${h.numero}. ${h.titulo}`, go: `/himnario/${h.numero}` }));
-  } catch {}
-  try {
-    const cr = await loadData('creencias');
-    cr.creencias.filter(c => c.titulo.toLowerCase().includes(q) || c.declaracion.toLowerCase().includes(q))
-      .slice(0, 5).forEach(c => results.push({ tag: 'Creencia', title: `${c.numero}. ${c.titulo}`, go: `/las-28-creencias/${c.numero}` }));
-  } catch {}
-  try {
-    const fj = await loadData('fe-de-jesus');
-    fj.lecciones.filter(l => l.titulo.toLowerCase().includes(q))
-      .slice(0, 5).forEach(l => results.push({ tag: 'Fe de Jesus', title: `Leccion ${l.numero}: ${l.titulo}`, go: `/fe-de-jesus/${l.numero}` }));
-  } catch {}
-  box.innerHTML = results.length
-    ? results.map(r => `<div class="search-result-item" data-go="${r.go}"><div class="sr-tag">${esc(r.tag)}</div><div class="sr-title">${esc(r.title)}</div></div>`).join('')
-    : `<div class="search-result-item"><div class="sr-desc">Sin resultados para "${esc(q)}"</div></div>`;
-  box.classList.add('show');
+    const res = await fetch(`/api/v1/buscar?q=${encodeURIComponent(q)}`, { redirect: 'follow' });
+    const data = await res.json();
+    const results = data.resultados || [];
+    box.innerHTML = results.length
+      ? results.map(r => `<div class="search-result-item" data-go="${r.url || r.go}"><div class="sr-tag">${esc(r.modulo)}</div><div class="sr-title">${esc(r.titulo)}</div></div>`).join('')
+      : `<div class="search-result-item"><div class="sr-desc">Sin resultados para "${esc(q)}"</div></div>`;
+    box.classList.add('show');
+  } catch {
+    box.innerHTML = `<div class="search-result-item"><div class="sr-desc">Error de busqueda</div></div>`;
+    box.classList.add('show');
+  }
 }
 
 /* ================= Delegacion de clics / rutas / init ================= */
