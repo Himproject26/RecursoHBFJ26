@@ -3,7 +3,7 @@
    PWA offline-first: cachea recursos estáticos y sirve sin conexión
    ========================================================= */
 
-const CACHE_NAME = 'fe360-v2-harmony';
+const CACHE_NAME = 'fe360-v3-harmony';
 const STATIC_ASSETS = [
   './',
   './index.html',
