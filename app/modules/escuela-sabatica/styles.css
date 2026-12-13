@@ -20,321 +20,62 @@
 }
 
 /* ---------- Trimestre Header ---------- */
-.es-view {
-  animation: fadeIn 0.4s ease;
-}
+.es-view { animation: fadeIn 0.4s ease; }
 .es-trimestre-header {
   background: linear-gradient(135deg, var(--es-primary), var(--es-primary-dark));
-  color: #fff;
-  border-radius: var(--radius-xl);
-  padding: 2rem;
+  color: #fff; border-radius: var(--radius-xl);
+  padding: 2rem; margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-lg);
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 1rem;
+}
 .es-trimestre-header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
+  content: ''; position: absolute; inset: 0;
   background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.06' fill-rule='evenodd'%3E%3Ccircle cx='4' cy='4' r='4'/%3E%3Ccircle cx='36' cy='36' r='4'/%3E%3C/g%3E%3C/svg%3E");
   opacity: 0.4;
 }
 .es-btn-volver-trimestres {
-  background: rgba(255,255,255,0.2);
-  color: #fff;
+  background: rgba(255,255,255,0.2); color: #fff;
   border: 1px solid rgba(255,255,255,0.3);
-  border-radius: var(--radius-md);
-  padding: 0.625rem 1rem;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: var(--transition);
-  align-self: flex-start;
-  z-index: 2;
+  border-radius: var(--radius-md); padding: 0.625rem 1rem;
+  font-size: 0.9rem; cursor: pointer;
+  transition: var(--transition); align-self: flex-start; z-index: 2;
 }
-.es-btn-volver-trimestres:hover {
-  background: rgba(255,255,255,0.3);
-}
-.es-trimestre-info {
-  z-index: 2;
-}
-.es-trimestre-titulo {
-  font-size: 1.75rem;
-  font-weight: 800;
-  margin: 0;
-}
-.es-trimestre-fecha {
-  font-size: 0.95rem;
-  opacity: 0.9;
-  margin: 0.25rem 0;
-}
-.es-trimestre-intro {
-  font-size: 0.9rem;
+.es-btn-volver-trimestres:hover { background: rgba(255,255,255,0.3); }
+.es-trimestre-info { z-index: 2; }
+.es-trimestre-titulo { font-size: 1.75rem; font-weight: 800; margin: 0; }
+.es-trimestre-fecha { font-size: 0.95rem; opacity: 0.9; margin: 0.25rem 0; }
+.es-trimestre-intro { font-size: 0.9rem; opacity: 0.85; margin-top: 0.5rem; line-height: 1.5; }
+.es-trimestre-colores { display: flex; gap: 0.5rem; z-index: 2; }
+
 /* ---------- Trimestres Lista ---------- */
 .es-trimestres-lista {
-  background: var(--es-card);
-  backdrop-filter: blur(20px);
+  background: var(--es-card); backdrop-filter: blur(20px);
   border: 1px solid var(--es-border);
-  border-radius: var(--radius-xl);
-  padding: 2rem;
-  position: fixed;
-  top: 50%; left: 50%;
+  border-radius: var(--radius-xl); padding: 2rem;
+  position: fixed; top: 50%; left: 50%;
   transform: translate(-50%, -50%);
-  z-index: 1000;
-  max-width: 600px;
-  max-height: 80vh;
-  overflow-y: auto;
-  box-shadow: var(--shadow-lg);
+  z-index: 1000; max-width: 600px;
+  max-height: 80vh; overflow-y: auto;
+  box-shadow: var(--shadow-lg); display: none;
 }
+.es-trimestres-lista.mostrar { display: block; }
 .es-btn-cerrar {
-  position: absolute;
-  top: 1rem; right: 1rem;
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  color: var(--es-text-muted);
-  cursor: pointer;
+  position: absolute; top: 1rem; right: 1rem;
+  background: none; border: none;
+  font-size: 1.5rem; color: var(--es-text-muted); cursor: pointer;
 }
 .es-trimestres-lista h2 {
-  margin-bottom: 1.5rem;
-  color: var(--es-text);
+  margin-bottom: 1.5rem; color: var(--es-text);
 }
 .es-grid-trimestres {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 1rem;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;
 }
 .es-trimestre-item {
-  background: var(--es-card-hover);
-  border: 1px solid var(--es-border);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem;
-/* ---------- Día Selector ---------- */
-.es-dia-selector {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-  overflow-x: auto;
-  padding-bottom: 0.5rem;
-}
-.es-dia-btn {
-  flex: 0 0 auto;
-  background: var(--es-card);
-  border: 1px solid var(--es-border);
-  border-radius: var(--radius-pill);
-  padding: 0.625rem 1rem;
-  font-size: 0.875rem;
-  color: var(--es-text-muted);
-  cursor: pointer;
-  transition: var(--transition);
-  white-space: nowrap;
-}
-.es-dia-btn:hover {
-  background: var(--primary-light);
-  color: var(--primary);
-  border-color: var(--primary);
-}
-.es-dia-btn.es-dia-activo {
-  background: var(--es-primary);
-  color: #fff;
-  border-color: var(--es-primary);
-}
-
-/* ---------- Lección Card ---------- */
-.es-leccion-container {
-  margin-bottom: 2rem;
-}
-.es-leccion-card {
-  background: var(--es-card);
-  border: 1px solid var(--es-border);
-  border-radius: var(--radius-xl);
-  padding: 1.5rem;
-  box-shadow: var(--shadow);
-}
-.es-leccion-header {
-/* ---------- Audio/Video ---------- */
-.es-leccion-card audio, .es-leccion-card video {
-  width: 100%;
-  margin-top: 1rem;
-  border-radius: var(--radius-md);
-}
-
-/* ---------- Lecciones Lista ---------- */
-.es-lecciones-lista {
-  margin-top: 2rem;
-}
-.es-lecciones-lista h3 {
-  color: var(--es-text);
-  margin-bottom: 1rem;
-}
-.es-grid-lecciones {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 1rem;
-}
-.es-leccion-item {
-  background: var(--es-card);
-  border: 1px solid var(--es-border);
-  border-radius: var(--radius-lg);
-  padding: 1rem;
-  cursor: pointer;
-  transition: var(--transition);
-}
-.es-leccion-item:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow);
-  border-color: var(--primary);
-}
-.es-leccion-item h4 {
-  margin: 0 0 0.5rem 0;
-  color: var(--es-text);
-  font-size: 1rem;
-}
-.es-leccion-item p {
-  margin: 0;
-  color: var(--es-text-muted);
-  font-size: 0.85rem;
-}
-
-/* ---------- Modal Highlight ---------- */
-.es-modal-highlight {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(4px);
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.es-modal-content {
-  background: var(--es-card);
-  border: 1px solid var(--es-border);
-  border-radius: var(--radius-xl);
-  padding: 2rem;
-  max-width: 400px;
-  width: 90%;
-  position: relative;
-}
-.es-modal-content h3 {
-  margin-top: 0;
-  color: var(--es-text);
-}
-.es-modal-content p {
-  color: var(--es-text-muted);
-  margin-bottom: 1.5rem;
-}
-.es-colores {
-  display: flex;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-  flex-wrap: wrap;
-}
-.es-color-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 2px solid var(--es-border);
-  cursor: pointer;
-  transition: var(--transition);
-}
-.es-color-btn:hover {
-  transform: scale(1.1);
-  border-color: #fff;
-}
-.es-btn-cerrar-modal {
-  background: var(--danger);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-md);
-  padding: 0.625rem 1.25rem;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-/* ---------- Responsive ---------- */
-@media (max-width: 768px) {
-  .es-trimestre-header {
-    padding: 1.5rem;
-  }
-  .es-trimestre-titulo {
-    font-size: 1.5rem;
-  }
-  .es-leccion-titulo {
-    font-size: 1.25rem;
-  }
-  .es-dia-selector {
-    gap: 0.25rem;
-  }
-  .es-dia-btn {
-    padding: 0.5rem 0.75rem;
-    font-size: 0.8rem;
-  }
-}
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-.es-leccion-numero {
-  background: var(--es-primary);
-  color: #fff;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 1.25rem;
-  flex-shrink: 0;
-}
-.es-leccion-titulo {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--es-text);
-}
-.es-leccion-versiculo {
-  color: var(--primary);
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-.es-leccion-contenido {
-  background: rgba(0,0,0,0.02);
-  border: 1px solid var(--es-border);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
-  line-height: 1.7;
-  white-space: pre-wrap;
-  font-size: 1rem;
-}
-.es-leccion-recursos {
-  display: flex;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-.es-btn-audio, .es-btn-video, .es-btn-voz, .es-btn-fav {
-  background: var(--primary-light);
-  color: var(--primary);
-  border: 1px solid var(--primary);
-  border-radius: var(--radius-md);
-  padding: 0.625rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: var(--transition);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.es-btn-audio:hover, .es-btn-video:hover, .es-btn-voz:hover, .es-btn-fav:hover {
-  background: var(--primary);
-  color: #fff;
-}
-.es-btn-fav.activo {
-  background: var(--warning);
-  color: #fff;
-  border-color: var(--warning);
-}
-  cursor: pointer;
-  transition: var(--transition);
+  background: var(--glass-surface-hover);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg); padding: 1.25rem;
+  cursor: pointer; transition: var(--transition);
 }
 .es-trimestre-item:hover {
   transform: translateY(-3px);
@@ -342,29 +83,142 @@
   box-shadow: var(--shadow);
 }
 .es-trimestre-item h4 {
-  margin: 0 0 0.5rem 0;
-  color: var(--es-text);
-  font-size: 1.1rem;
+  margin: 0 0 0.5rem 0; color: var(--es-text); font-size: 1.1rem;
 }
 .es-trimestre-item p {
-  margin: 0;
-  color: var(--es-text-muted);
-  font-size: 0.85rem;
+  margin: 0; color: var(--es-text-muted); font-size: 0.85rem;
 }
-  opacity: 0.85;
-  margin-top: 0.5rem;
-  line-height: 1.5;
+
+/* ---------- Día Selector ---------- */
+.es-dia-selector {
+  display: flex; gap: 0.5rem;
+  margin-bottom: 1.5rem; overflow-x: auto; padding-bottom: 0.5rem;
 }
-.es-trimestre-colores {
-  display: flex;
-  gap: 0.5rem;
-  z-index: 2;
+.es-dia-btn {
+  flex: 0 0 auto;
+  background: var(--es-card); border: 1px solid var(--es-border);
+  border-radius: var(--radius-pill);
+  padding: 0.625rem 1rem; font-size: 0.875rem;
+  color: var(--es-text-muted); cursor: pointer;
+  transition: var(--transition); white-space: nowrap;
 }
-  margin-bottom: 1.5rem;
-  box-shadow: var(--shadow-lg);
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+.es-dia-btn:hover {
+  background: var(--primary-light); color: var(--primary);
+  border-color: var(--primary);
+}
+.es-dia-btn.es-dia-activo {
+  background: var(--es-primary); color: #fff;
+  border-color: var(--es-primary);
+}
+
+/* ---------- Lección Card ---------- */
+.es-leccion-container { margin-bottom: 2rem; }
+.es-leccion-card {
+  background: var(--es-card); border: 1px solid var(--es-border);
+  border-radius: var(--radius-xl); padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+.es-leccion-header {
+  display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;
+}
+.es-leccion-numero {
+  background: var(--es-primary); color: #fff;
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1.25rem; flex-shrink: 0;
+}
+.es-leccion-titulo { margin: 0; font-size: 1.5rem; font-weight: 800; color: var(--es-text); }
+.es-leccion-versiculo { color: var(--primary); font-weight: 700; font-size: 0.9rem; }
+.es-leccion-contenido {
+  background: rgba(0,0,0,0.02); border: 1px solid var(--es-border);
+  border-radius: var(--radius-lg); padding: 1.5rem;
+  margin-bottom: 1.5rem; line-height: 1.7;
+  white-space: pre-wrap; font-size: 1rem;
+}
+.es-leccion-recursos {
+  display: flex; gap: 0.75rem; flex-wrap: wrap;
+}
+.es-btn-audio, .es-btn-video, .es-btn-voz, .es-btn-fav {
+  background: var(--primary-light); color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-md); padding: 0.625rem 1rem;
+  font-size: 0.875rem; font-weight: 600;
+  cursor: pointer; transition: var(--transition);
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.es-btn-audio:hover, .es-btn-video:hover, .es-btn-voz:hover, .es-btn-fav:hover {
+  background: var(--primary); color: #fff;
+}
+.es-btn-fav.activo { background: var(--warning); color: #fff; border-color: var(--warning); }
+/* ---------- Lecciones Lista ---------- */
+.es-lecciones-lista { margin-top: 2rem; }
+.es-lecciones-lista h3 {
+  color: var(--es-text); margin-bottom: 1rem;
+}
+.es-grid-lecciones {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem;
+}
+.es-leccion-item {
+  background: var(--es-card); border: 1px solid var(--es-border);
+  border-radius: var(--radius-lg); padding: 1rem;
+  cursor: pointer; transition: var(--transition);
+}
+.es-leccion-item:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow); border-color: var(--primary);
+}
+.es-leccion-item h4 {
+  margin: 0 0 0.5rem 0; color: var(--es-text); font-size: 1rem;
+}
+.es-leccion-item p {
+  margin: 0; color: var(--es-text-muted); font-size: 0.85rem;
+}
+
+/* ---------- Modal Highlight ---------- */
+.es-modal-highlight {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+  z-index: 2000; display: flex;
+  align-items: center; justify-content: center;
+}
+.es-modal-content {
+  background: var(--es-card); border: 1px solid var(--es-border);
+  border-radius: var(--radius-xl); padding: 2rem;
+  max-width: 400px; width: 90%; position: relative;
+}
+.es-modal-content h3 { margin-top: 0; color: var(--es-text); }
+.es-modal-content p {
+  color: var(--es-text-muted); margin-bottom: 1.5rem;
+}
+.es-colores {
+  display: flex; gap: 0.75rem;
+  margin-bottom: 1.5rem; flex-wrap: wrap;
+}
+.es-color-btn {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid var(--es-border);
+  cursor: pointer; transition: var(--transition);
+}
+.es-color-btn:hover { transform: scale(1.1); border-color: #fff; }
+.es-btn-cerrar-modal {
+  background: var(--danger); color: #fff; border: none;
+  border-radius: var(--radius-md);
+  padding: 0.625rem 1.25rem;
+  cursor: pointer; font-weight: 600;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .es-trimestre-header { padding: 1.5rem; }
+  .es-trimestre-titulo { font-size: 1.5rem; }
+  .es-leccion-titulo { font-size: 1.25rem; }
+  .es-dia-selector { gap: 0.25rem; }
+  .es-dia-btn { padding: 0.5rem 0.75rem; font-size: 0.8rem; }
+}
+
+/* ---------- Audio/Video ---------- */
+.es-leccion-card audio,
+.es-leccion-card video {
+  width: 100%; margin-top: 1rem;
+  border-radius: var(--radius-md);
 }
