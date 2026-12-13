@@ -515,6 +515,86 @@ export async function onRequest(context) {
     }, 200, origin);
   }
 
+  // ---------- ESCUELA SABÁTICA - Fuente oficial absg.sspmadventist.org ----------
+  const ABSG_BASE = 'https://absg.sspmadventist.org';
+
+  if (path === '/api/v1/escuela-sabatica/quarterlies' && method === 'GET') {
+    try {
+      const res = await fetch(`${ABSG_BASE}/api/v2/es/quarterlies/index.json`, {
+        headers: { 'Accept': 'application/json' },
+      });
+      if (!res.ok) throw new Error(`ABSG error: ${res.status}`);
+      const data = await res.json();
+      const trimestres = data.map(q => ({
+        id: q.id,
+        index: q.index,
+        title: q.title,
+        description: q.description,
+        human_date: q.human_date,
+        start_date: q.start_date,
+        end_date: q.end_date,
+        color_primary: q.color_primary,
+        color_primary_dark: q.color_primary_dark,
+        splash: q.splash,
+        cover: q.cover,
+        lang: q.lang,
+        path: q.path,
+        full_path: q.full_path,
+        introduction: q.introduction || '',
+        lessons_count: q.lessons?.length || 0,
+      }));
+      return json({ success: true, trimestres, fuente: ABSG_BASE, total: trimestres.length }, 200, origin);
+    } catch (e) {
+      return json({ error: 'No se pudieron obtener los trimestres de Escuela Sabática', detalle: e.message }, 502, origin);
+    }
+  }
+
+  if (path.startsWith('/api/v1/escuela-sabatica/quarterlies/') && method === 'GET') {
+    const parts = path.split('/');
+    const id = parts[parts.length - 1];
+    try {
+      const res = await fetch(`${ABSG_BASE}/api/v2/es/quarterlies/${id}`, {
+        headers: { 'Accept': 'application/json' },
+      });
+      if (!res.ok) throw new Error(`ABSG error: ${res.status}`);
+      const data = await res.json();
+      const lecciones = (data.lessons || []).map((l, idx) => ({
+        id: l.id || `ss-${idx + 1}`,
+        numero: l.number || l.numero || idx + 1,
+        titulo: l.title || l.titulo || 'Lección',
+        dia: l.day || l.dia || '',
+        fecha: l.date || l.fecha || '',
+        texto: l.content || l.texto || l.content_md || '',
+        versiculoClave: l.key_verse || l.versiculo_clave || '',
+        audioUrl: l.audio || l.audioUrl || '',
+        videoUrl: l.video || l.videoUrl || '',
+        secciones: l.sections || l.secciones || [],
+      }));
+      return json({
+        success: true,
+        trimestre: {
+          id: data.id,
+          index: data.index,
+          title: data.title,
+          description: data.description,
+          human_date: data.human_date,
+          start_date: data.start_date,
+          end_date: data.end_date,
+          color_primary: data.color_primary,
+          color_primary_dark: data.color_primary_dark,
+          splash: data.splash,
+          cover: data.cover,
+          lang: data.lang,
+          introduction: data.introduction || '',
+          lessons: lecciones,
+        },
+        fuente: ABSG_BASE,
+      }, 200, origin);
+    } catch (e) {
+      return json({ error: 'No se pudo obtener el trimestre de Escuela Sabática', detalle: e.message }, 502, origin);
+    }
+  }
+
   // ---------- CONFIGURACION ----------
   if (path === '/api/v1/config' && method === 'GET') {
     return json({

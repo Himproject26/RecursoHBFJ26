@@ -1,0 +1,89 @@
+<!-- ============================================================
+     ESCUELA SABÁTICA - Vista (Fuente: absg.sspmadventist.org)
+     ============================================================ -->
+<section class="es-view fade-in">
+  <!-- Header del trimestre -->
+  <div class="es-trimestre-header" id="es-trimestre-header">
+    <button class="es-btn-volver" id="es-btn-volver-trimestres">← Trimestres</button>
+    <div class="es-trimestre-info">
+      <h1 id="es-trimestre-titulo">Cargando trimestre...</h1>
+      <p id="es-trimestre-fecha"></p>
+      <p id="es-trimestre-intro" class="es-intro"></p>
+    </div>
+    <div class="es-trimestre-colores" id="es-trimestre-colores"></div>
+  </div>
+
+  <!-- Lista de trimestres (oculta por defecto) -->
+  <div class="es-trimestres-lista" id="es-trimestres-lista" hidden>
+    <button class="es-btn-cerrar" id="es-btn-cerrar-trimestres">×</button>
+    <h2>Trimestres disponibles</h2>
+    <div class="es-grid-trimestres" id="es-grid-trimestres"></div>
+  </div>
+
+  <!-- Contenido principal -->
+  <div class="es-contenido">
+    <!-- Selector de lección del día -->
+    <div class="es-dia-selector">
+      <button class="es-dia-btn es-dia-activo" id="es-dia-domingo">Domingo</button>
+      <button class="es-dia-btn" id="es-dia-lunes">Lunes</button>
+      <button class="es-dia-btn" id="es-dia-martes">Martes</button>
+      <button class="es-dia-btn" id="es-dia-miercoles">Miércoles</button>
+      <button class="es-dia-btn" id="es-dia-jueves">Jueves</button>
+      <button class="es-dia-btn" id="es-dia-viernes">Viernes</button>
+      <button class="es-dia-btn" id="es-dia-sabado">Sábado</button>
+    </div>
+
+    <!-- Lección actual -->
+    <div class="es-leccion-container" id="es-leccion-container">
+      <div class="es-leccion-card">
+        <div class="es-leccion-header">
+          <span class="es-leccion-numero" id="es-leccion-numero">1</span>
+          <h2 id="es-leccion-titulo">Título de la lección</h2>
+          <span class="es-leccion-versiculo" id="es-leccion-versiculo"></span>
+        </div>
+        <div class="es-leccion-contenido" id="es-leccion-contenido">
+          <!-- Contenido de la lección se inyecta aquí -->
+        </div>
+        <div class="es-leccion-recursos">
+          <button class="es-btn-audio" id="es-btn-audio">
+            🎵 Audio
+          </button>
+          <button class="es-btn-video" id="es-btn-video">
+            🎬 Video
+          </button>
+          <button class="es-btn-voz" id="es-btn-voz">
+            🔊 Leer en voz alta
+          </button>
+          <button class="es-btn-fav" id="es-btn-fav">
+            ⭐ Favorito
+          </button>
+        </div>
+        <audio id="es-audio" controls></audio>
+        <video id="es-video" controls width="100%"></video>
+      </div>
+    </div>
+
+    <!-- Lista de todas las lecciones del trimestre -->
+    <div class="es-lecciones-lista" id="es-lecciones-lista">
+      <h3>Todas las lecciones</h3>
+      <div class="es-grid-lecciones" id="es-grid-lecciones"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Modal de highlight -->
+<div class="es-modal-highlight" id="es-modal-highlight" hidden>
+  <div class="es-modal-content">
+    <h3>Resaltar texto</h3>
+    <p id="es-highlight-texto"></p>
+    <div class="es-colores">
+      <button class="es-color-btn" style="background:#ffff00" data-color="#ffff00"></button>
+      <button class="es-color-btn" style="background:#ffeb3b" data-color="#ffeb3b"></button>
+      <button class="es-color-btn" style="background:#ff9800" data-color="#ff9800"></button>
+      <button class="es-color-btn" style="background:#4caf50" data-color="#4caf50"></button>
+      <button class="es-color-btn" style="background:#2196f3" data-color="#2196f3"></button>
+      <button class="es-color-btn" style="background:#9c27b0" data-color="#9c27b0"></button>
+    </div>
+    <button class="es-btn-cerrar-modal" id="es-btn-cerrar-modal">Cancelar</button>
+  </div>
+</div>

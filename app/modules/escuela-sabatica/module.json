@@ -1,0 +1,14 @@
+{
+  "id": "escuela-sabatica",
+  "name": "Escuela Sabática",
+  "icon": "🏫",
+  "desc": "Lección del día - Fuente oficial absg.sspmadventist.org",
+  "route": "/escuela-sabatica",
+  "tipo": "externo",
+  "caracteristicas": ["leccion-del-dia", "dias-semana", "reseza-pie-pagina", "videos-audio", "api-propia", "highlights", "leer-en-voz-alta", "subrayado", "respuestas-preguntas"],
+  "creditos": {
+    "fuente": "absg.sspmadventist.org",
+    "referencia_app": "com.cryart.sabbathschool",
+    "fuentes_oficiales": ["absg.sspmadventist.org", "inverse.sspmadventist.org", "aliveinjesus.info", "babies.aliveinjesus.info", "beginner.aliveinjesus.info", "kindergarten.aliveinjesus.info"]
+  }
+}
