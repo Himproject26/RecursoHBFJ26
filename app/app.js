@@ -133,6 +133,13 @@ function toggleFav(modulo, id, titulo) {
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', state.theme);
   const b = $('btn-theme'); if (b) b.textContent = state.theme === 'dark' ? '\u2600\uFE0F' : '\u{1F319}';
+  // Cambiar logo según tema
+  const lightSrc = 'assets/icons/adventia-light.svg';
+  const darkSrc = 'assets/icons/adventia-dark.svg';
+  const sidebarLogo = $('sidebar-logo');
+  const headerLogo = $('header-logo');
+  if (sidebarLogo) sidebarLogo.src = state.theme === 'dark' ? darkSrc : lightSrc;
+  if (headerLogo) headerLogo.src = state.theme === 'dark' ? darkSrc : lightSrc;
 }
 function toggleTheme() {
   state.theme = state.theme === 'dark' ? 'light' : 'dark';
