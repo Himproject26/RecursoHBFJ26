@@ -26,7 +26,7 @@ const state = {
   theme: localStorage.getItem('fe360:theme') || 'light',
   current: null,
   online: navigator.onLine,
-  user: JSON.parse(localStorage.getItem('fe360:user') || 'null'),
+  user: (() => { try { return JSON.parse(localStorage.getItem('fe360:session') || 'null'); } catch { return null; } })(),
   cache: {},
 };
 
@@ -140,77 +140,123 @@ function toggleTheme() {
   applyTheme();
 }
 
-/* ---------------- Autenticacion opcional + sync ---------------- */
+/* ---------------- Autenticacion y sincronizacion (local-first) ---------------- */
+function getSession() {
+  try { return JSON.parse(localStorage.getItem('fe360:session') || 'null'); } catch { return null; }
+}
+function setSession(session) {
+  if (!session) localStorage.removeItem('fe360:session');
+  else localStorage.setItem('fe360:session', JSON.stringify(session));
+}
+async function refrescarSesion() {
+  const s = getSession();
+  if (!s || !s.refresh_token) return null;
+  try {
+    const res = await fetch(CONFIG.api + '/auth/refresh', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: s.refresh_token }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) return null;
+    const nueva = {
+      id: data.user.id, email: data.user.email, nombre: data.user.nombre,
+      access_token: data.access_token, refresh_token: data.refresh_token,
+      expires_at: Date.now() + (data.expires_in * 1000),
+    };
+    setSession(nueva);
+    state.user = nueva;
+    return nueva;
+  } catch { return null; }
+}
 async function apiFetch(path, opts = {}) {
   const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
-  if (state.user && state.user.token) headers['Authorization'] = 'Bearer ' + state.user.token;
-  const res = await fetch(CONFIG.api + path, { ...opts, headers });
+  let s = getSession();
+  if (s && s.access_token && Date.now() > (s.expires_at || 0)) {
+    s = await refrescarSesion();
+  }
+  if (s && s.access_token) headers['Authorization'] = 'Bearer ' + s.access_token;
+  let res = await fetch(CONFIG.api + path, { ...opts, headers });
+  if (res.status === 401 && s) {
+    const renovada = await refrescarSesion();
+    if (renovada) {
+      headers['Authorization'] = 'Bearer ' + renovada.access_token;
+      res = await fetch(CONFIG.api + path, { ...opts, headers });
+    } else {
+      setSession(null);
+      state.user = null;
+      updateUserUI();
+    }
+  }
   return res;
 }
-async function syncPush() {
-  if (!state.user) return;
-  try {
-    await apiFetch('/sync', {
-      method: 'POST',
-      body: JSON.stringify({
-        favoritos: getFavs().map(f => ({ id: f.modulo + ':' + f.id, modulo: f.modulo, item_id: f.id })),
-        progreso: JSON.parse(localStorage.getItem('fe360:progreso') || '[]'),
-        notas: JSON.parse(localStorage.getItem('fe360:notas') || '[]'),
-      }),
-    });
-  } catch { /* offline: se reintenta luego */ }
+function payloadSyncLocal() {
+  const favs = getFavs();
+  return {
+    favoritos: favs.map(f => ({ id: f.modulo + ':' + f.id, modulo: f.modulo, item_id: f.id, titulo: f.titulo || '', creado_en: f.fecha || new Date().toISOString() })),
+    progreso: JSON.parse(localStorage.getItem('fe360:progreso') || '[]'),
+    notas: JSON.parse(localStorage.getItem('fe360:notas') || '[]'),
+    historial: JSON.parse(localStorage.getItem('fe360:historial') || '[]'),
+    resaltados: JSON.parse(localStorage.getItem('fe360:resaltados') || '[]'),
+    preferencias: JSON.parse(localStorage.getItem('fe360:preferencias') || '[]'),
+    calendario: getEventos(),
+  };
 }
-function updateUserUI() {
-  const name = $('user-chip')?.querySelector('.user-name');
-  const sub = $('user-chip')?.querySelector('.user-sub');
-  const btn = $('btn-login');
-  if (state.user) {
-    if (name) name.textContent = state.user.nombre || state.user.email;
-    if (sub) sub.textContent = 'Sesion activa';
-    if (btn) btn.textContent = '\u{1F513}';
-  } else {
-    if (name) name.textContent = 'Invitado';
-    if (sub) sub.textContent = 'Login opcional';
-    if (btn) btn.textContent = '\u{1F464}';
-  }
+async function syncPush() {
+  if (!getSession()) return;
+  try {
+    await apiFetch('/sync', { method: 'POST', body: JSON.stringify(payloadSyncLocal()) });
+  } catch { /* offline: los cambios quedan en la cola local y se reenvian al volver la conexion */ }
 }
 async function doLogin() {
-  if (state.user) {
+  if (getSession()) {
+    try { await apiFetch('/auth/logout', { method: 'POST' }); } catch {}
+    setSession(null);
     state.user = null;
-    localStorage.removeItem('fe360:user');
     updateUserUI();
     toast('Sesion cerrada', 'info');
     return;
   }
+  const accion = prompt('Escribe LOGIN para iniciar sesion o REGISTRO para crear cuenta:');
+  if (!accion) return;
+  const esRegistro = accion.trim().toUpperCase().startsWith('REG');
   const email = prompt('Correo electronico:');
   if (!email) return;
-  const password = prompt('Contrasena:');
+  const password = prompt('Contraseña (min. 6 caracteres):');
   if (!password) return;
   try {
-    // Intentar login; si no existe, registrar
-    let res = await fetch(CONFIG.api + '/auth/login', {
+    const endpoint = esRegistro ? '/auth/register' : '/auth/login';
+    const body = esRegistro
+      ? { email, password, nombre: email.split('@')[0] }
+      : { email, password };
+    let res = await fetch(CONFIG.api + endpoint, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify(body),
     });
     let data = await res.json();
-    if (!res.ok && (data.error || '').toLowerCase().includes('invalid')) {
-      res = await fetch(CONFIG.api + '/auth/register', {
+    // Si era registro y la cuenta no devuelve tokens, inicia sesion con las mismas credenciales
+    if (esRegistro && res.ok && data.success && !data.access_token) {
+      res = await fetch(CONFIG.api + '/auth/login', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password_hash: password, nombre: email.split('@')[0] }),
+        body: JSON.stringify({ email, password }),
       });
       data = await res.json();
     }
-    if (res.ok && data.success) {
-      state.user = { id: data.user.id, email: data.user.email, nombre: data.user.nombre, token: data.token };
-      localStorage.setItem('fe360:user', JSON.stringify(state.user));
+    if (res.ok && data.success && data.access_token && data.user) {
+      const sesion = {
+        id: data.user.id, email: data.user.email, nombre: data.user.nombre,
+        access_token: data.access_token, refresh_token: data.refresh_token,
+        expires_at: Date.now() + ((data.expires_in || 900) * 1000),
+      };
+      setSession(sesion);
+      state.user = sesion;
       updateUserUI();
-      toast('Bienvenido, ' + (data.user.nombre || email), 'success');
+      toast(esRegistro ? 'Cuenta creada. Bienvenido' : 'Bienvenido, ' + (sesion.nombre || email), 'success');
       syncPush();
     } else {
-      toast(data.error || 'No se pudo iniciar sesion', 'error');
+      toast(data.error || (esRegistro ? 'No se pudo registrar' : 'No se pudo iniciar sesion'), 'error');
     }
   } catch {
-    toast('Sin conexion: usando modo local', 'error');
+    toast('Sin conexion: los datos locales siguen disponibles', 'error');
   }
 }
 

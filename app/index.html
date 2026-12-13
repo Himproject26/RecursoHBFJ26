@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#2563eb">
-  <meta name="description" content="FE360 - Recursos cristianos adventistas. Local-first, sin anuncios, con datos reales.">
+  <meta name="theme-color" content="#0a0f2a">
   <title>FE360 - Recursos Cristianos</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="assets/icons/icon-512.svg" type="image/svg+xml">
@@ -32,49 +31,50 @@
           <div class="user-name">Invitado</div>
           <div class="user-sub">Login opcional</div>
         </div>
-        <button class="user-action" id="btn-login-side" title="Iniciar sesion">&#128100;</button>
+        <button class="user-action" id="btn-login-side">👤</button>
       </div>
     </div>
   </aside>
 
-  <div class="app-shell">
-    <header class="app-header">
-      <div class="header-left">
-        <button class="icon-btn" id="btn-menu" aria-label="Menu">&#9776;</button>
-        <a href="#/" class="brand brand-mobile">
-          <div class="brand-icon">FE</div>
-          <span class="brand-name">FE360</span>
-        </a>
-      </div>
-      <div class="header-center">
-        <div class="global-search">
-          <span class="search-icon">&#128269;</span>
-          <input type="text" id="global-search" placeholder="Buscar en la app..." autocomplete="off">
-          <div class="search-results" id="search-results"></div>
+
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="header-left">
+          <button class="icon-btn" id="btn-menu" aria-label="Menú">☰</button>
+          <a href="#/" class="brand brand-mobile">
+            <div class="brand-icon">FE</div>
+            <span class="brand-name">FE360</span>
+          </a>
         </div>
-      </div>
-      <div class="header-actions">
-        <button class="icon-btn" id="btn-theme" aria-label="Cambiar tema">&#127769;</button>
-        <button class="icon-btn" id="btn-login" aria-label="Iniciar sesion">&#128100;</button>
-      </div>
-    </header>
+        <div class="header-center">
+          <div class="global-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="global-search" placeholder="Buscar en la app..." autocomplete="off">
+            <div class="search-results" id="search-results"></div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" id="btn-theme" aria-label="Cambiar tema">🌙</button>
+          <button class="icon-btn" id="btn-login" aria-label="Iniciar sesión">👤</button>
+        </div>
+      </header>
 
-    <div class="conn-badge" id="conn-badge"></div>
+      <div class="conn-badge" id="conn-badge"></div>
 
-    <main class="app-main" id="app-container"></main>
+      <main class="app-main" id="app-container"></main>
 
-    <footer class="app-footer">
-      <p>FE360 v1.0.0 - Local-first - Sin anuncios - Datos reales</p>
-      <p class="footer-credits">Creditos a las fuentes originales de cada modulo</p>
-    </footer>
-  </div>
+      <footer class="app-footer">
+        <p>FE360 v1.0.0 · Local-first · Sin anuncios · Datos reales</p>
+        <p class="footer-credits">Créditos a las fuentes originales de cada módulo</p>
+      </footer>
+    </div>
 
-  <div class="toast" id="toast"></div>
+    <div class="toast" id="toast"></div>
 
-  <div class="mini-player" id="mini-player" hidden>
-    <button class="mp-close" id="mp-close">&#10005;</button>
-    <div class="mp-info"><span id="mp-title">Audio</span></div>
-    <audio id="mp-audio" controls></audio>
-  </div>
-</body>
+    <div class="mini-player" id="mini-player" hidden>
+      <button class="mp-close" id="mp-close">✕</button>
+      <div class="mp-info"><span id="mp-title">Audio</span></div>
+      <audio id="mp-audio" controls></audio>
+    </div>
+  </body>
 </html>

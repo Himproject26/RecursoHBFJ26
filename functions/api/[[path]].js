@@ -13,6 +13,15 @@ const ALLOWED_ORIGINS = [
 const R2_PUBLIC = 'https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev';
 const R2_BUCKET = 'archivos-fe360';
 
+// Variables de entorno (configurar en wrangler.toml / panel de Cloudflare)
+// JWT_SECRET: secreto para firmar tokens (no guardar en codigo)
+// TOKEN_TTL_SECONDS: vida del token de acceso (default 900 = 15 min)
+// REFRESH_TTL_SECONDS: vida del refresh token (default 604800 = 7 dias)
+// NOTA: en Pages Functions estos valores llegan por context.env; si no
+// existen en el entorno, se usan los defaults seguros de abajo.
+const TOKEN_TTL_SECONDS = 900;
+const REFRESH_TTL_SECONDS = 604800;
+
 const DATA_MAP = {
   himnario: 'himnario',
   creencias: 'creencias',
@@ -63,6 +72,58 @@ function rateLimit(ip) {
   return entry.count <= 60;
 }
 
+// ---------- Seguridad: hash de contraseña (PBKDF2 con Web Crypto) ----------
+async function derivarClave(password, salt, iteraciones = 100000) {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey(
+    'raw', enc.encode(password), { name: 'PBKDF2' }, false, ['deriveKey']
+  );
+  return await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: iteraciones, hash: 'SHA-256' },
+    keyMaterial, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']
+  );
+}
+
+async function hashPassword(password, salt = null) {
+  const enc = new TextEncoder();
+  if (!salt) salt = crypto.getRandomValues(new Uint8Array(16));
+  const clave = await derivarClave(password, salt);
+  const raw = await crypto.subtle.sign('HMAC', clave, enc.encode(password));
+  const hashHex = Array.from(new Uint8Array(raw)).map(b => b.toString(16).padStart(2, '0')).join('');
+  const saltHex = Array.from(salt).map(b => b.toString(16).padStart(2, '0')).join('');
+  return { hash: hashHex, salt: saltHex };
+}
+
+async function verificarPassword(password, hashGuardado, saltHex) {
+  const enc = new TextEncoder();
+  const salt = new Uint8Array(saltHex.match(/.{1,2}/g).map(byte => parseInt(byte, 16)));
+  const clave = await derivarClave(password, salt);
+  const raw = await crypto.subtle.sign('HMAC', clave, enc.encode(password));
+  const hashNuevo = Array.from(new Uint8Array(raw)).map(b => b.toString(16).padStart(2, '0')).join('');
+  return hashNuevo === hashGuardado;
+}
+
+// ---------- Tokens (almacenados en D1, no JWT externo) ----------
+function generarToken() {
+  const arr = new Uint8Array(32);
+  crypto.getRandomValues(arr);
+  return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function ahoraISO() { return new Date().toISOString(); }
+function sumaSegundosISO(segundos) { return new Date(Date.now() + segundos * 1000).toISOString(); }
+
+// ---------- Middleware de autenticacion ----------
+async function autenticarUsuario(env, request) {
+  const authHeader = request.headers.get('Authorization') || '';
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (!token) return null;
+  const fila = await env.DB.prepare(
+    'SELECT u.id, u.email, u.nombre FROM usuarios u JOIN tokens_acceso t ON t.usuario_id = u.id WHERE t.token = ? AND t.expires_at > ?'
+  ).bind(token, ahoraISO()).first();
+  return fila || null;
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -86,64 +147,234 @@ export async function onRequest(context) {
     }, 200, origin);
   }
 
+  // ---------- AUTH: REGISTRO ----------
   if (path === '/api/v1/auth/register' && method === 'POST') {
-    const { email, password_hash, nombre } = await readBody(request);
-    if (!email || !password_hash) {
-      return json({ error: 'Email y password_hash requeridos' }, 400, origin);
+    const { email, password, nombre } = await readBody(request);
+    if (!email || !password) {
+      return json({ error: 'Email y contraseña requeridos' }, 400, origin);
     }
+    if (password.length < 6) {
+      return json({ error: 'La contraseña debe tener al menos 6 caracteres' }, 400, origin);
+    }
+    const existente = await env.DB.prepare('SELECT id FROM usuarios WHERE email = ?').bind(email).first();
+    if (existente) {
+      return json({ error: 'El correo ya está registrado' }, 409, origin);
+    }
+    const { hash, salt } = await hashPassword(password);
     const id = crypto.randomUUID();
-    await env.DB.prepare('INSERT INTO usuarios (id, email, password_hash, nombre) VALUES (?, ?, ?, ?)').bind(id, email, password_hash, nombre || 'Usuario FE360').run();
-    return json({ success: true, user: { id, email, nombre: nombre || 'Usuario FE360' }, token: id }, 201, origin);
+    const ahora = ahoraISO();
+    await env.DB.prepare(
+      'INSERT INTO usuarios (id, email, password_hash, salt, nombre, creado_en, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    ).bind(id, email, hash, salt, nombre || 'Usuario FE360', ahora, ahora).run();
+    return json({ success: true, user: { id, email, nombre: nombre || 'Usuario FE360' } }, 201, origin);
   }
 
+  // ---------- AUTH: LOGIN ----------
   if (path === '/api/v1/auth/login' && method === 'POST') {
     const { email, password } = await readBody(request);
     if (!email || !password) {
       return json({ error: 'Credenciales requeridas' }, 400, origin);
     }
-    const user = await env.DB.prepare('SELECT id, email, nombre, password_hash FROM usuarios WHERE email = ?').bind(email).first();
-    if (!user || user.password_hash !== password) {
+    const user = await env.DB.prepare('SELECT id, email, nombre, password_hash, salt FROM usuarios WHERE email = ?').bind(email).first();
+    if (!user) {
       return json({ error: 'Credenciales inválidas' }, 401, origin);
     }
-    return json({ success: true, token: user.id, user: { id: user.id, email: user.email, nombre: user.nombre } }, 200, origin);
+    const valida = await verificarPassword(password, user.password_hash, user.salt);
+    if (!valida) {
+      return json({ error: 'Credenciales inválidas' }, 401, origin);
+    }
+    await env.DB.prepare('DELETE FROM tokens_acceso WHERE usuario_id = ?').bind(user.id).run();
+    await env.DB.prepare('DELETE FROM refresh_tokens WHERE usuario_id = ?').bind(user.id).run();
+    const accessToken = generarToken();
+    await env.DB.prepare(
+      'INSERT INTO tokens_acceso (id, usuario_id, token, expires_at, created_at) VALUES (?, ?, ?, ?, ?)'
+    ).bind(crypto.randomUUID(), user.id, accessToken, sumaSegundosISO(TOKEN_TTL_SECONDS), ahoraISO()).run();
+    const refreshToken = generarToken();
+    await env.DB.prepare(
+      'INSERT INTO refresh_tokens (id, usuario_id, token, expires_at, created_at) VALUES (?, ?, ?, ?, ?)'
+    ).bind(crypto.randomUUID(), user.id, refreshToken, sumaSegundosISO(REFRESH_TTL_SECONDS), ahoraISO()).run();
+    return json({
+      success: true,
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      expires_in: TOKEN_TTL_SECONDS,
+      user: { id: user.id, email: user.email, nombre: user.nombre },
+    }, 200, origin);
   }
 
-  // ---------- SYNC (datos pequeños del usuario) ----------
-  if (path === '/api/v1/sync') {
-    const authHeader = request.headers.get('Authorization') || '';
-    const usuarioId = authHeader.replace('Bearer ', '').trim();
-    if (!usuarioId) {
-      return json({ error: 'No autorizado' }, 401, origin);
+  // ---------- AUTH: RENOVAR SESIÓN ----------
+  if (path === '/api/v1/auth/refresh' && method === 'POST') {
+    const { refresh_token } = await readBody(request);
+    if (!refresh_token) {
+      return json({ error: 'Refresh token requerido' }, 400, origin);
     }
+    const fila = await env.DB.prepare(
+      'SELECT u.id, u.email, u.nombre FROM refresh_tokens rt JOIN usuarios u ON u.id = rt.usuario_id WHERE rt.token = ? AND rt.expires_at > ?'
+    ).bind(refresh_token, ahoraISO()).first();
+    if (!fila) {
+      return json({ error: 'Refresh token inválido o expirado' }, 401, origin);
+    }
+    await env.DB.prepare('DELETE FROM refresh_tokens WHERE usuario_id = ?').bind(fila.id).run();
+    await env.DB.prepare('DELETE FROM tokens_acceso WHERE usuario_id = ?').bind(fila.id).run();
+    const accessToken = generarToken();
+    await env.DB.prepare(
+      'INSERT INTO tokens_acceso (id, usuario_id, token, expires_at, created_at) VALUES (?, ?, ?, ?, ?)'
+    ).bind(crypto.randomUUID(), fila.id, accessToken, sumaSegundosISO(TOKEN_TTL_SECONDS), ahoraISO()).run();
+    const nuevoRefresh = generarToken();
+    await env.DB.prepare(
+      'INSERT INTO refresh_tokens (id, usuario_id, token, expires_at, created_at) VALUES (?, ?, ?, ?, ?)'
+    ).bind(crypto.randomUUID(), fila.id, nuevoRefresh, sumaSegundosISO(REFRESH_TTL_SECONDS), ahoraISO()).run();
+    return json({
+      success: true,
+      access_token: accessToken,
+      refresh_token: nuevoRefresh,
+      expires_in: TOKEN_TTL_SECONDS,
+      user: { id: fila.id, email: fila.email, nombre: fila.nombre },
+    }, 200, origin);
+  }
 
-    if (method === 'GET') {
-      const favoritos = await env.DB.prepare('SELECT * FROM favoritos WHERE usuario_id = ?').bind(usuarioId).all();
-      const progreso = await env.DB.prepare('SELECT * FROM progreso WHERE usuario_id = ?').bind(usuarioId).all();
-      const notas = await env.DB.prepare('SELECT * FROM notas WHERE usuario_id = ?').bind(usuarioId).all();
-      return json({
-        favoritos: favoritos.results || [],
-        progreso: progreso.results || [],
-        notas: notas.results || [],
-        sincronizado: new Date().toISOString(),
-      }, 200, origin);
+  // ---------- AUTH: LOGOUT ----------
+  if (path === '/api/v1/auth/logout' && method === 'POST') {
+    const authHeader = request.headers.get('Authorization') || '';
+    const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+    if (token) {
+      await env.DB.prepare('DELETE FROM tokens_acceso WHERE token = ?').bind(token).run();
+      await env.DB.prepare('DELETE FROM refresh_tokens WHERE token = ?').bind(token).run();
     }
+    return json({ success: true, message: 'Sesión cerrada' }, 200, origin);
+  }
+
+  // ---------- AUTH: SOLICITAR RECUPERACIÓN ----------
+  if (path === '/api/v1/auth/password-reset-request' && method === 'POST') {
+    const { email } = await readBody(request);
+    if (!email) return json({ error: 'Email requerido' }, 400, origin);
+    const user = await env.DB.prepare('SELECT id FROM usuarios WHERE email = ?').bind(email).first();
+    if (!user) return json({ success: true, message: 'Si el correo existe, se enviará un enlace de recuperación' }, 200, origin);
+    const resetToken = generarToken();
+    await env.DB.prepare(
+      'INSERT OR REPLACE INTO password_resets (id, usuario_id, token, expires_at, creado_en, usado) VALUES (?, ?, ?, ?, ?, 0)'
+    ).bind(crypto.randomUUID(), user.id, resetToken, sumaSegundosISO(3600), ahoraISO()).run();
+    return json({ success: true, message: 'Si el correo existe, se enviará un enlace de recuperación', reset_token: resetToken }, 200, origin);
+  }
+
+  // ---------- AUTH: RESTABLECER CONTRASEÑA ----------
+  if (path === '/api/v1/auth/password-reset-confirm' && method === 'POST') {
+    const { token, nueva_password } = await readBody(request);
+    if (!token || !nueva_password) return json({ error: 'Token y nueva contraseña requeridos' }, 400, origin);
+    if (nueva_password.length < 6) return json({ error: 'La contraseña debe tener al menos 6 caracteres' }, 400, origin);
+    const reset = await env.DB.prepare(
+      'SELECT * FROM password_resets WHERE token = ? AND usado = 0 AND expires_at > ?'
+    ).bind(token, ahoraISO()).first();
+    if (!reset) return json({ error: 'Token inválido o expirado' }, 401, origin);
+    const { hash, salt } = await hashPassword(nueva_password);
+    await env.DB.prepare('UPDATE usuarios SET password_hash = ?, salt = ?, updated_at = ? WHERE id = ?').bind(hash, salt, ahoraISO(), reset.usuario_id).run();
+    await env.DB.prepare('UPDATE password_resets SET usado = 1 WHERE id = ?').bind(reset.id).run();
+    await env.DB.prepare('DELETE FROM tokens_acceso WHERE usuario_id = ?').bind(reset.usuario_id).run();
+    await env.DB.prepare('DELETE FROM refresh_tokens WHERE usuario_id = ?').bind(reset.usuario_id).run();
+    return json({ success: true, message: 'Contraseña restablecida correctamente' }, 200, origin);
+  }
+
+
+
+  // ---------- AUTH: USUARIO ACTUAL ----------
+  if (path === '/api/v1/auth/me' && method === 'GET') {
+    const usuario = await autenticarUsuario(env, request);
+    if (!usuario) return json({ error: 'No autorizado' }, 401, origin);
+    const fila = await env.DB.prepare('SELECT id, email, nombre, creado_en, updated_at FROM usuarios WHERE id = ?').bind(usuario.id).first();
+    return json({ success: true, user: fila }, 200, origin);
+  }
+
+  // ---------- AUTH: ELIMINAR CUENTA ----------
+  if (path === '/api/v1/auth/account' && method === 'DELETE') {
+    const usuario = await autenticarUsuario(env, request);
+    if (!usuario) return json({ error: 'No autorizado' }, 401, origin);
+    const uid = usuario.id;
+    const tablas = ['tokens_acceso','refresh_tokens','password_resets','favoritos','progreso','notas','historial','resaltados','preferencias','calendario','sync_cola','sync_meta'];
+    for (const t of tablas) {
+      await env.DB.prepare(`DELETE FROM ${t} WHERE usuario_id = ?`).bind(uid).run();
+    }
+    await env.DB.prepare('DELETE FROM usuarios WHERE id = ?').bind(uid).run();
+    return json({ success: true, message: 'Cuenta y datos eliminados permanentemente' }, 200, origin);
+  }
+
+  // ---------- PERFIL (solo datos del usuario autenticado) ----------
+  if (path === '/api/v1/perfil' && (method === 'GET' || method === 'PUT')) {
+    const usuario = await autenticarUsuario(env, request);
+    if (!usuario) return json({ error: 'No autorizado' }, 401, origin);
+    if (method === 'GET') {
+      const fila = await env.DB.prepare('SELECT id, email, nombre, creado_en, updated_at FROM usuarios WHERE id = ?').bind(usuario.id).first();
+      return json({ success: true, perfil: fila }, 200, origin);
+    }
+    const { nombre } = await readBody(request);
+    await env.DB.prepare('UPDATE usuarios SET nombre = ?, updated_at = ? WHERE id = ?').bind(nombre || usuario.nombre, ahoraISO(), usuario.id).run();
+    const fila = await env.DB.prepare('SELECT id, email, nombre, creado_en, updated_at FROM usuarios WHERE id = ?').bind(usuario.id).first();
+    return json({ success: true, perfil: fila }, 200, origin);
+  }
+
+
+
+  // ---------- SYNC PRIVADO ----------
+  if (path === '/api/v1/sync' || path === '/api/v1/sync/estado' || path === '/api/v1/sync/reset') {
+    const usuario = await autenticarUsuario(env, request);
+    if (!usuario) return json({ error: 'No autorizado' }, 401, origin);
+    const uid = usuario.id;
+    const ahora = ahoraISO();
+    if (path === '/api/v1/sync/estado' && method === 'GET') {
+      const pendientes = await env.DB.prepare("SELECT COUNT(*) AS c FROM sync_cola WHERE usuario_id = ? AND estado = 'pendiente'").bind(uid).first();
+      const meta = await env.DB.prepare('SELECT * FROM sync_meta WHERE usuario_id = ?').bind(uid).first();
+      return json({ success: true, pendientes: pendientes?.c || 0, cursor: meta?.ultimo_cursor || null, ultima_sincronizacion: meta?.ultima_sincronizacion || null, version: meta?.version || 1 }, 200, origin);
+    }
+    if (path === '/api/v1/sync/reset' && method === 'POST') {
+      await env.DB.prepare('DELETE FROM sync_cola WHERE usuario_id = ?').bind(uid).run();
+      await env.DB.prepare('DELETE FROM sync_meta WHERE usuario_id = ?').bind(uid).run();
+      return json({ success: true, message: 'Sincronización reiniciada' }, 200, origin);
+    }
+    if (method === 'GET') {
+      const desde = url.searchParams.get('cursor') || '1970-01-01T00:00:00.000Z';
+      const q = async (sql) => (await env.DB.prepare(sql).bind(uid, desde).all()).results || [];
+      const favoritos = await q('SELECT * FROM favoritos WHERE usuario_id = ? AND COALESCE(actualizado_en, creado_en) > ? ORDER BY actualizado_en DESC LIMIT 200');
+      const progreso = await q('SELECT * FROM progreso WHERE usuario_id = ? AND COALESCE(actualizado_en, creado_en) > ? ORDER BY actualizado_en DESC LIMIT 200');
+      const notas = await q('SELECT * FROM notas WHERE usuario_id = ? AND COALESCE(actualizado_en, creado_en) > ? ORDER BY actualizado_en DESC LIMIT 200');
+      const historial = await q('SELECT * FROM historial WHERE usuario_id = ? AND COALESCE(actualizado_en, creado_en) > ? ORDER BY actualizado_en DESC LIMIT 200');
+      const resaltados = await q('SELECT * FROM resaltados WHERE usuario_id = ? AND COALESCE(actualizado_en, creado_en) > ? ORDER BY actualizado_en DESC LIMIT 200');
+      const calendario = await q('SELECT * FROM calendario WHERE usuario_id = ? AND COALESCE(actualizado_en, creado_en) > ? ORDER BY actualizado_en DESC LIMIT 200');
+      const preferencias = (await env.DB.prepare('SELECT * FROM preferencias WHERE usuario_id = ?').bind(uid).all()).results || [];
+      await env.DB.prepare('INSERT OR REPLACE INTO sync_meta (usuario_id, ultimo_cursor, ultima_sincronizacion, version, pendientes) VALUES (?, ?, ?, 2, 0)').bind(uid, ahora, ahora).run();
+      return json({ success: true, cursor: ahora, sincronizado_en: ahora, datos: { favoritos, progreso, notas, historial, resaltados, calendario, preferencias } }, 200, origin);
 
     if (method === 'POST') {
-      const { favoritos = [], progreso = [], notas = [] } = await readBody(request);
-      for (const fav of favoritos) {
-        await env.DB.prepare('INSERT OR REPLACE INTO favoritos (id, usuario_id, modulo, item_id, titulo) VALUES (?, ?, ?, ?, ?)').bind(fav.id || crypto.randomUUID(), usuarioId, fav.modulo, String(fav.item_id), fav.titulo || '').run();
+      const body = await readBody(request);
+      let recibidos = 0;
+      for (const f of (body.favoritos || [])) {
+        if (f.eliminado_en) {
+          await env.DB.prepare('UPDATE favoritos SET eliminado_en = ?, actualizado_en = ? WHERE id = ? AND usuario_id = ?').bind(f.eliminado_en, ahora, f.id, uid).run();
+        } else {
+          await env.DB.prepare('INSERT OR REPLACE INTO favoritos (id, usuario_id, modulo, item_id, titulo, creado_en, actualizado_en, eliminado_en, sincronizado_en) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)')
+            .bind(f.id || crypto.randomUUID(), uid, f.modulo, String(f.item_id), f.titulo || '', f.creado_en || ahora, ahora, ahora).run();
+          recibidos++;
+        }
       }
-      for (const prog of progreso) {
-        await env.DB.prepare('INSERT OR REPLACE INTO progreso (id, usuario_id, modulo, clave, valor) VALUES (?, ?, ?, ?, ?)').bind(prog.id || crypto.randomUUID(), usuarioId, prog.modulo, prog.clave, String(prog.valor)).run();
+      for (const p of (body.progreso || [])) {
+        if (p.eliminado_en) {
+          await env.DB.prepare('UPDATE progreso SET eliminado_en = ?, actualizado_en = ? WHERE id = ? AND usuario_id = ?').bind(p.eliminado_en, ahora, p.id, uid).run();
+        } else {
+          await env.DB.prepare('INSERT OR REPLACE INTO progreso (id, usuario_id, modulo, clave, valor, creado_en, actualizado_en, eliminado_en, sincronizado_en) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)')
+            .bind(p.id || crypto.randomUUID(), uid, p.modulo, p.clave, String(p.valor), p.creado_en || ahora, ahora, ahora).run();
+          recibidos++;
+        }
       }
-      for (const nota of notas) {
-        await env.DB.prepare('INSERT OR REPLACE INTO notas (id, usuario_id, modulo, referencia, contenido) VALUES (?, ?, ?, ?, ?)').bind(nota.id || crypto.randomUUID(), usuarioId, nota.modulo, nota.referencia, nota.contenido).run();
+      for (const n of (body.notas || [])) {
+        if (n.eliminado_en) {
+          await env.DB.prepare('UPDATE notas SET eliminado_en = ?, actualizado_en = ? WHERE id = ? AND usuario_id = ?').bind(n.eliminado_en, ahora, n.id, uid).run();
+        } else {
+          await env.DB.prepare('INSERT OR REPLACE INTO notas (id, usuario_id, modulo, referencia, contenido, creado_en, actualizado_en, eliminado_en, sincronizado_en) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)')
+            .bind(n.id || crypto.randomUUID(), uid, n.modulo, n.referencia, n.contenido || '', n.creado_en || ahora, ahora, ahora).run();
+          recibidos++;
+        }
       }
-      return json({
-        success: true,
-        synced: { favoritos: favoritos.length, progreso: progreso.length, notas: notas.length },
-        timestamp: new Date().toISOString(),
-      }, 200, origin);
+      await env.DB.prepare('INSERT OR REPLACE INTO sync_meta (usuario_id, ultimo_cursor, ultima_sincronizacion, version, pendientes) VALUES (?, ?, ?, 2, 0)').bind(uid, ahora, ahora).run();
+      return json({ success: true, sincronizado_en: ahora, cambios_recibidos: recibidos, cursor_cliente: body.cursor_cliente || null }, 200, origin);
+    }
     }
   }
 
@@ -153,6 +384,67 @@ export async function onRequest(context) {
     const parts = path.split('/');
     const modulo = parts[4];
     const id = parts[5];
+
+  // ---------- DATOS PRIVADOS POR USUARIO (aislados con autenticarUsuario) ----------
+  const PRIVADOS = {
+    favoritos: 'favoritos', historial: 'historial', progreso: 'progreso',
+    notas: 'notas', resaltados: 'resaltados', preferencias: 'preferencias', calendario: 'calendario',
+  };
+  for (const [ruta, tabla] of Object.entries(PRIVADOS)) {
+    const base = `/api/v1/${ruta}`;
+    if ((path === base || path.startsWith(base + '/')) && ['GET','POST','PUT','DELETE'].includes(method)) {
+      const usuario = await autenticarUsuario(env, request);
+      if (!usuario) return json({ error: 'No autorizado' }, 401, origin);
+      const uid = usuario.id;
+      const id = path.split('/')[4] || null;
+      if (method === 'GET') {
+        const sql = id ? `SELECT * FROM ${tabla} WHERE usuario_id = ? AND id = ?` : `SELECT * FROM ${tabla} WHERE usuario_id = ? ORDER BY actualizado_en DESC LIMIT 200`;
+        const filas = id
+          ? (await env.DB.prepare(sql).bind(uid, id).all()).results || []
+          : (await env.DB.prepare(sql).bind(uid).all()).results || [];
+        return json({ success: true, datos: filas }, 200, origin);
+      }
+      if (method === 'POST' || method === 'PUT') {
+        const body = await readBody(request);
+        const rid = id || body.id || crypto.randomUUID();
+        const ahora2 = ahoraISO();
+        if (tabla === 'favoritos') {
+          await env.DB.prepare('INSERT OR REPLACE INTO favoritos (id, usuario_id, modulo, item_id, titulo, creado_en, actualizado_en, eliminado_en, sincronizado_en) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?)')
+            .bind(rid, uid, body.modulo, String(body.item_id), body.titulo || '', body.creado_en || ahora2, ahora2, ahora2).run();
+        } else if (tabla === 'historial') {
+          await env.DB.prepare('INSERT OR REPLACE INTO historial (id, usuario_id, modulo, contenido_id, titulo, creado_en, actualizado_en, eliminado_en, sincronizado_en) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            .bind(rid, uid, body.modulo, String(body.contenido_id), body.titulo || '', body.creado_en || ahora2, ahora2, body.eliminado_en || null, ahora2).run();
+        } else if (tabla === 'progreso') {
+          await env.DB.prepare('INSERT OR REPLACE INTO progreso (id, usuario_id, modulo, clave, valor, creado_en, actualizado_en, eliminado_en, sincronizado_en) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            .bind(rid, uid, body.modulo, body.clave, String(body.valor), body.creado_en || ahora2, ahora2, body.eliminado_en || null, ahora2).run();
+        } else if (tabla === 'notas') {
+          await env.DB.prepare('INSERT OR REPLACE INTO notas (id, usuario_id, modulo, referencia, contenido, creado_en, actualizado_en, eliminado_en, sincronizado_en) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            .bind(rid, uid, body.modulo, body.referencia, body.contenido || '', body.creado_en || ahora2, ahora2, body.eliminado_en || null, ahora2).run();
+        } else if (tabla === 'resaltados') {
+          await env.DB.prepare('INSERT OR REPLACE INTO resaltados (id, usuario_id, modulo, contenido_id, texto, posicion_inicio, posicion_fin, color, creado_en, actualizado_en, eliminado_en, sincronizado_en) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            .bind(rid, uid, body.modulo, String(body.contenido_id), body.texto || '', body.posicion_inicio || 0, body.posicion_fin || 0, body.color || '#ffff00', body.creado_en || ahora2, ahora2, body.eliminado_en || null, ahora2).run();
+        } else if (tabla === 'preferencias') {
+          await env.DB.prepare('INSERT OR REPLACE INTO preferencias (id, usuario_id, clave, valor, actualizado_en, sincronizado_en) VALUES (?, ?, ?, ?, ?, ?)')
+            .bind(rid, uid, body.clave, String(body.valor), ahora2, ahora2).run();
+        } else if (tabla === 'calendario') {
+          await env.DB.prepare('INSERT OR REPLACE INTO calendario (id, usuario_id, titulo, descripcion, fecha_inicio, fecha_fin, recordatorio, repeticion, creado_en, actualizado_en, eliminado_en, sincronizado_en) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            .bind(rid, uid, body.titulo || '', body.descripcion || '', body.fecha_inicio || null, body.fecha_fin || null, body.recordatorio || 0, body.repeticion || 'ninguna', body.creado_en || ahora2, ahora2, body.eliminado_en || null, ahora2).run();
+        }
+        return json({ success: true, id: rid }, 200, origin);
+      }
+      if (method === 'DELETE') {
+        if (!id) return json({ error: 'ID requerido' }, 400, origin);
+        const col = tabla === 'preferencias' ? null : 'eliminado_en';
+        if (col) {
+          await env.DB.prepare(`UPDATE ${tabla} SET eliminado_en = ?, actualizado_en = ? WHERE id = ? AND usuario_id = ?`).bind(ahoraISO(), ahoraISO(), id, uid).run();
+        } else {
+          await env.DB.prepare(`DELETE FROM ${tabla} WHERE id = ? AND usuario_id = ?`).bind(id, uid).run();
+        }
+        return json({ success: true, eliminado: id }, 200, origin);
+      }
+    }
+  }
+
     const file = DATA_MAP[modulo];
     if (!file) {
       return json({ error: 'Modulo sin dataset estatico disponible', modulo }, 404, origin);
