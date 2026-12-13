@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0A59F7">
+  <title>FE360 - Recursos Cristianos</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icons/icon-512.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script type="module" src="app.js?v=3"></script>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <aside class="app-sidebar" id="app-sidebar">
+    <div class="sidebar-header">
+      <a href="#/" class="brand-link">
+        <img class="app-logo" id="sidebar-logo" src="assets/icons/adventia-light.svg" alt="Logo ADVENTIA" width="40" height="40">
+      </a>
+    </div>
+    <nav class="nav-list" id="nav-list"></nav>
+    <div class="sidebar-footer">
+      <div class="user-chip" id="user-chip">
+        <div class="user-avatar">U</div>
+        <div class="user-meta">
+          <div class="user-name">Invitado</div>
+          <div class="user-sub">Login opcional</div>
+        </div>
+        <button class="user-action" id="btn-login-side">👤</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-left">
+        <button class="icon-btn" id="btn-menu" aria-label="Menú">☰</button>
+        <a href="#/" class="brand brand-mobile">
+          <img class="app-logo" id="header-logo" src="assets/icons/adventia-light.svg" alt="Logo ADVENTIA" width="40" height="40">
+        </a>
+      </div>
+      <div class="header-center">
+        <div class="global-search">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="global-search" placeholder="Buscar en la app..." autocomplete="off">
+          <div class="search-results" id="search-results"></div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-theme" aria-label="Cambiar tema">🌙</button>
+        <button class="icon-btn" id="btn-login" aria-label="Iniciar sesión">👤</button>
+      </div>
+    </header>
+
+    <div class="conn-badge" id="conn-badge"></div>
+
+    <main class="app-main" id="app-container"></main>
+
+    <footer class="app-footer">
+      <p>FE360 v1.0.0 · Local-first · Sin anuncios · Datos reales</p>
+      <p class="footer-credits">Créditos a las fuentes originales de cada módulo</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="mini-player" id="mini-player" hidden>
+    <button class="mp-close" id="mp-close">✕</button>
+    <div class="mp-info"><span id="mp-title">Audio</span></div>
+    <audio id="mp-audio" controls></audio>
+  </div>
+</body>
+</html>
