@@ -553,7 +553,7 @@ export async function onRequest(context) {
     const parts = path.split('/');
     const id = parts[parts.length - 1];
     try {
-      const res = await fetch(`${ABSG_BASE}/api/v2/es/quarterlies/${id}`, {
+      const res = await fetch(`${ABSG_BASE}/api/v2/es/quarterlies/${id}/index.json`, {
         headers: { 'Accept': 'application/json' },
       });
       if (!res.ok) throw new Error(`ABSG error: ${res.status}`);
