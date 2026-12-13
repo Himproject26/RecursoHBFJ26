@@ -606,12 +606,103 @@ function infoModule({ icon, title, desc, fuente, url, nota }) {
       <p class="credits" style="margin-top:12px;">Fuente oficial: <a href="${esc(url)}" target="_blank" rel="noopener">${esc(fuente)}</a></p>
     </div>`;
 }
-function renderEscuelaSabatica() {
-  infoModule({
-    icon: '\u{1F3EB}', title: 'Escuela Sabatica', desc: 'Leccion del dia',
-    fuente: 'Adventistas.org', url: 'https://www.adventistas.org/es/escuela-sabatica/',
-    nota: 'La leccion de Escuela Sabatica se publica por trimestre. Abre la fuente oficial para leer la leccion vigente. Los audios y videos se sirven desde las fuentes autorizadas para evitar almacenar lecturas completas en el servidor.',
+async function renderEscuelaSabatica() {
+  try {
+    await escuelaSabaticaController.init();
+  } catch (e) {
+    main().innerHTML = `<div class="page-head"><h1>🏫 Escuela Sabática</h1></div>${emptyHTML('⚠️', 'No se pudo cargar Escuela Sabática: ' + e.message)}`;
+    return;
+  }
+  const t = escuelaSabaticaController.trimestreActual;
+  if (!t) {
+    main().innerHTML = `<div class="page-head"><h1>🏫 Escuela Sabática</h1></div>${emptyHTML('⚠️', 'No hay trimestres disponibles')}`;
+    return;
+  }
+  // Renderizar vista de Escuela Sabática
+  const trimestresHTML = escuelaSabaticaController.trimestres.map(q => `
+    <div class="es-trimestre-item" onclick="app.es_cargarTrimestre('${q.id}')">
+      <h4>${esc(q.title)}</h4>
+      <p>${esc(q.human_date)}</p>
+    </div>
+  `).join('');
+  const leccion = escuelaSabaticaController.obtenerLeccionDelDia();
+  const leccionesHTML = escuelaSabaticaController.lecciones.map(l => `
+    <div class="es-leccion-item" onclick="app.es_verLeccion(${l.numero})">
+      <h4>${l.numero}. ${esc(l.titulo)}</h4>
+      <p>${esc(l.dia)} - ${esc(l.versiculoClave || '')}</p>
+    </div>
+  `).join('');
+  const diaNames = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+  const diaActivo = diaNames[escuelaSabaticaController.diaActual];
+  main().innerHTML = `
+    <section class="es-view fade-in">
+      <div class="es-trimestre-header">
+        <button class="es-btn-volver-trimestres" id="es-btn-ver-trimestres">📋 Trimestres</button>
+        <div class="es-trimestre-info">
+          <h1 id="es-trimestre-titulo">${esc(t.title)}</h1>
+          <p id="es-trimestre-fecha">${esc(t.human_date)}</p>
+          <p id="es-trimestre-intro" class="es-intro">${esc(t.introduction || '').replace(/^#{1,6}\s/mg, '').substring(0, 300)}...</p>
+        </div>
+        <div class="es-trimestre-colores" style="background:${t.color_primary};width:12px;height:12px;border-radius:50%;"></div>
+      </div>
+      <div class="es-trimestres-lista" id="es-trimestres-lista" hidden>
+        <button class="es-btn-cerrar" id="es-btn-cerrar-trimestres">×</button>
+        <h2>Trimestres disponibles</h2>
+        <div class="es-grid-trimestres" id="es-grid-trimestres">${trimestresHTML}</div>
+      </div>
+      <div class="es-contenido">
+        <div class="es-dia-selector">
+          ${diaNames.map(d => `<button class="es-dia-btn ${d === diaActivo ? 'es-dia-activo' : ''}" id="es-dia-${d}">${d.charAt(0).toUpperCase() + d.slice(1)}</button>`).join('')}
+        </div>
+        <div class="es-leccion-container">
+          <div class="es-leccion-card">
+            <div class="es-leccion-header">
+              <span class="es-leccion-numero">${leccion ? leccion.numero : '?'}</span>
+              <h2 id="es-leccion-titulo">${esc(leccion ? leccion.titulo : 'Sin lección')}</h2>
+              <span class="es-leccion-versiculo">${esc(leccion ? leccion.versiculoClave : '')}</span>
+            </div>
+            <div class="es-leccion-contenido" id="es-leccion-contenido">${esc(leccion ? leccion.texto : 'No hay contenido disponible')}</div>
+            <div class="es-leccion-recursos">
+              ${leccion && leccion.audioUrl ? `<button class="es-btn-audio" onclick="app.es_reproducirAudio('${esc(leccion.audioUrl)}', '${esc(leccion.titulo)}')">🎵 Audio</button>` : ''}
+              ${leccion && leccion.videoUrl ? `<button class="es-btn-video" onclick="app.es_reproducirVideo('${esc(leccion.videoUrl)}', '${esc(leccion.titulo)}')">🎬 Video</button>` : ''}
+              <button class="es-btn-voz" onclick="app.es_leerVoz('${esc(leccion ? leccion.texto : '')}')">🔊 Leer en voz alta</button>
+              <button class="es-btn-fav" id="es-btn-fav" onclick="app.es_toggleFav(${leccion ? leccion.numero : 0})">⭐ Favorito</button>
+            </div>
+            ${leccion && leccion.audioUrl ? `<audio id="es-audio" controls><source src="${esc(leccion.audioUrl)}" type="audio/mpeg"></audio>` : ''}
+            ${leccion && leccion.videoUrl ? `<video id="es-video" controls width="100%"><source src="${esc(leccion.videoUrl)}" type="video/mp4"></video>` : ''}
+          </div>
+        </div>
+        <div class="es-lecciones-lista">
+          <h3>Todas las lecciones</h3>
+          <div class="es-grid-lecciones" id="es-grid-lecciones">${leccionesHTML}</div>
+        </div>
+      </div>
+    </section>
+  `;
+  // Event listeners para trimestres
+  document.getElementById('es-btn-ver-trimestres')?.addEventListener('click', () => {
+    document.getElementById('es-trimestres-lista').hidden = false;
   });
+  document.getElementById('es-btn-cerrar-trimestres')?.addEventListener('click', () => {
+    document.getElementById('es-trimestres-lista').hidden = true;
+  });
+  // Event listeners para días
+  diaNames.forEach(d => {
+    document.getElementById(`es-dia-${d}`)?.addEventListener('click', async () => {
+      // Marcar día activo
+      document.querySelectorAll('.es-dia-btn').forEach(b => b.classList.remove('es-dia-activo'));
+      document.getElementById(`es-dia-${d}`).classList.add('es-dia-activo');
+      // Cargar lección de ese día
+      const l = escuelaSabaticaController.lecciones.find(x => x.dia && x.dia.toLowerCase() === d);
+      if (l) {
+        document.getElementById('es-leccion-numero').textContent = l.numero;
+        document.getElementById('es-leccion-titulo').textContent = l.titulo;
+        document.getElementById('es-leccion-versiculo').textContent = l.versiculoClave || '';
+        document.getElementById('es-leccion-contenido').textContent = l.texto || '';
+      }
+    });
+  });
+  window.scrollTo({ top: 0 });
 }
 function renderDevocionMatutina() {
   infoModule({
@@ -733,7 +824,132 @@ function init() {
   window.addEventListener('offline', () => { state.online = false; toast('Sin conexion - modo offline', 'info'); });
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// =========================================================================
+//   MÉTODOS GLOBALES ESCUELA SABÁTICA
+// =========================================================================
+window.app = window.app || {};
+window.app.es_cargarTrimestre = async function(id) {
+  try {
+    const t = await escuelaSabaticaController.cargarTrimestre(id);
+    const leccion = escuelaSabaticaController.obtenerLeccionDelDia();
+    const leccionesHTML = escuelaSabaticaController.lecciones.map(l => `
+      <div class="es-leccion-item" onclick="app.es_verLeccion(${l.numero})">
+        <h4>${l.numero}. ${esc(l.titulo)}</h4>
+        <p>${esc(l.dia)} - ${esc(l.versiculoClave || '')}</p>
+      </div>
+    `).join('');
+    document.getElementById('es-trimestre-titulo').textContent = t.title;
+    document.getElementById('es-trimestre-fecha').textContent = t.human_date;
+    document.getElementById('es-trimestre-intro').textContent = (t.introduction || '').replace(/^#{1,6}\s/mg, '').substring(0, 300) + '...';
+    document.getElementById('es-trimestre-colores').style.background = t.color_primary;
+    document.getElementById('es-grid-lecciones').innerHTML = leccionesHTML;
+    document.getElementById('es-trimestres-lista').hidden = true;
+    if (leccion) {
+      document.getElementById('es-leccion-numero').textContent = leccion.numero;
+      document.getElementById('es-leccion-titulo').textContent = leccion.titulo;
+      document.getElementById('es-leccion-versiculo').textContent = leccion.versiculoClave || '';
+      document.getElementById('es-leccion-contenido').textContent = leccion.texto || '';
+    }
+  } catch (e) { toast('Error cargando trimestre: ' + e.message, 'error'); }
+};
+window.app.es_verLeccion = function(numero) {
+  const l = escuelaSabaticaController.lecciones.find(x => x.numero == numero);
+  if (!l) return;
+  document.getElementById('es-leccion-numero').textContent = l.numero;
+  document.getElementById('es-leccion-titulo').textContent = l.titulo;
+  document.getElementById('es-leccion-versiculo').textContent = l.versiculoClave || '';
+  document.getElementById('es-leccion-contenido').textContent = l.texto || '';
+};
+window.app.es_reproducirAudio = function(url, title) {
+  const audio = document.getElementById('es-audio');
+  if (audio) { audio.src = url; audio.play().catch(() => {}); }
+  toast('Reproduciendo: ' + title, 'info');
+};
+window.app.es_reproducirVideo = function(url, title) {
+  const video = document.getElementById('es-video');
+  if (video) { video.src = url; video.play().catch(() => {}); }
+  toast('Reproduciendo video: ' + title, 'info');
+};
+window.app.es_leerVoz = function(texto) {
+  if (!('speechSynthesis' in window)) { toast('Voz no disponible', 'error'); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = 'es-ES';
+  window.speechSynthesis.speak(u);
+  toast('Leyendo en voz alta...', 'info');
+};
+window.app.es_toggleFav = function(numero) {
+  const l = escuelaSabaticaController.lecciones.find(x => x.numero == numero);
+  if (!l) return;
+  const btn = document.getElementById('es-btn-fav');
+  const on = !btn.classList.contains('activo');
+  btn.classList.toggle('activo', on);
+  escuelaSabaticaController.guardarHighlight(numero, l.titulo, on ? '#ffff00' : null);
+  toast(on ? 'Agregado a favoritos' : 'Quitado de favoritos', on ? 'success' : 'info');
+};
+// =========================================================================
+//   CONTROLADOR ESCUELA SABÁTICA
+// =========================================================================
+class EscuelaSabaticaController {
+  constructor() {
+    this.trimestres = [];
+    this.trimestreActual = null;
+    this.lecciones = [];
+    this.leccionActual = null;
+    this.diaActual = new Date().getDay();
+  }
+  async init() {
+    try {
+      const res = await fetch('/api/v1/escuela-sabatica/quarterlies', { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error('Error cargando trimestres: ' + res.status);
+      const data = await res.json();
+      this.trimestres = data.trimestres || [];
+      this.seleccionarTrimestreActual();
+    } catch (e) { console.warn('No se pudo cargar Escuela Sabática:', e.message); throw e; }
+  }
+  seleccionarTrimestreActual() {
+    const hoy = new Date();
+    for (const t of this.trimestres) {
+      const start = new Date(t.start_date), end = new Date(t.end_date);
+      if (hoy >= start && hoy <= end) { this.trimestreActual = t; break; }
+    }
+    if (!this.trimestreActual && this.trimestres.length > 0) this.trimestreActual = this.trimestres[0];
+  }
+  async cargarTrimestre(id) {
+    try {
+      const res = await fetch(`/api/v1/escuela-sabatica/quarterlies/${id}`, { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error('Error cargando trimestre: ' + res.status);
+      const data = await res.json();
+      this.trimestreActual = data.trimestre;
+      this.lecciones = data.trimestre.lessons || [];
+      return this.trimestreActual;
+    } catch (e) { console.warn('No se pudo cargar el trimestre:', e.message); throw e; }
+  }
+  obtenerLeccionDelDia() {
+    if (!this.lecciones || this.lecciones.length === 0) return null;
+    const dias = ['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+    const diaHoy = dias[this.diaActual];
+    for (const l of this.lecciones) { if (l.dia && l.dia.toLowerCase() === diaHoy) return l; }
+    return this.lecciones[0] || null;
+  }
+  async obtenerLeccion(numero) {
+    if (!this.lecciones) return null;
+    return this.lecciones.find(l => l.numero == numero) || null;
+  }
+  async guardarHighlight(leccionId, texto, color) {
+    const key = 'es_' + leccionId + '_highlight';
+    try { await idbSet(key, { leccionId, texto, color, fecha: new Date().toISOString(), moduloId: 'escuela-sabatica' }); } catch (e) { console.warn('No se pudo guardar highlight:', e.message); }
+  }
+  async obtenerHighlight(leccionId) {
+    try { return await idbGet('es_' + leccionId + '_highlight'); } catch (e) { return null; }
+  }
+  getRecursoUrl(tipo, id) {
+    return 'https://pub-ad6aa7c3314b4a6782e0904b31955ea6.r2.dev/archivos-fe360/contenido/escuela-sabatica/' + tipo + '/' + id;
+  }
 }
+const escuelaSabaticaController = new EscuelaSabaticaController();
+
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
