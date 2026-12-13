@@ -953,4 +953,5 @@ const escuelaSabaticaController = new EscuelaSabaticaController();
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
+}
 
